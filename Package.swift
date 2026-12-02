@@ -20,6 +20,12 @@ let package = Package(
         .library(name: "Queue", targets: ["Queue"]),
 
         .library(name: "Queue Test Support", targets: ["Queue Test Support"]),
+        .library(name: "Queue Linked Primitive", targets: ["Queue Linked Primitive"]),
+        .library(name: "Queue Linked", targets: ["Queue Linked"]),
+        .library(name: "Queue Linked Test Support", targets: ["Queue Linked Test Support"]),
+    ],
+    traits: [
+        .trait(name: "BufferLinked", description: "Queue Linked: linked queues, over Buffer Linked"),
     ],
     dependencies: [
         .package(
@@ -76,6 +82,7 @@ let package = Package(
             url: "https://github.com/rule-codes/tagged",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/buffer-linked", branch: "main"),
     ],
     targets: [
 
@@ -191,6 +198,47 @@ let package = Package(
                 ),
                 .product(name: "Memory Small", package: "memory-allocation"),
             ]
+        ),
+        .target(
+            name: "Queue Linked Primitive",
+            dependencies: [
+                .target(name: "Queue Primitive"),
+                .target(name: "Queue"),
+                .product(name: "Buffer Linked Primitive", package: "buffer-linked", condition: .when(traits: ["BufferLinked"])),
+                .product(name: "Index", package: "index"),
+                .product(name: "Store", package: "store"),
+            ],
+            path: "Sources/Queue Linked Primitive"
+        ),
+        .target(
+            name: "Queue Linked",
+            dependencies: [
+                .target(name: "Queue Linked Primitive"),
+                .target(name: "Queue"),
+                .product(name: "Buffer Linked Primitive", package: "buffer-linked", condition: .when(traits: ["BufferLinked"])),
+                .product(name: "Index", package: "index"),
+
+                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+            ],
+            path: "Sources/Queue Linked"
+        ),
+        .target(
+            name: "Queue Linked Test Support",
+            dependencies: [
+                .target(name: "Queue Linked"),
+                .product(name: "Index Test Support", package: "index"),
+            ],
+            path: "Tests/Queue Linked Test Support"
+        ),
+        .testTarget(
+            name: "Queue Linked Tests",
+            dependencies: [
+                .target(name: "Queue Linked"),
+                .target(name: "Queue Linked Test Support"),
+
+                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+            ],
+            path: "Tests/Queue Linked Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
