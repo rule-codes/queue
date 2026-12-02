@@ -204,7 +204,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Queue Primitive"),
                 .target(name: "Queue"),
-                .product(name: "Buffer Linked Primitive", package: "buffer-linked", condition: .when(traits: ["BufferLinked"])),
+                .product(name: "Buffer Linked Primitive", package: "buffer-linked"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
             ],
@@ -215,7 +215,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Queue Linked Primitive"),
                 .target(name: "Queue"),
-                .product(name: "Buffer Linked Primitive", package: "buffer-linked", condition: .when(traits: ["BufferLinked"])),
+                .product(name: "Buffer Linked Primitive", package: "buffer-linked"),
                 .product(name: "Index", package: "index"),
 
                 .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
