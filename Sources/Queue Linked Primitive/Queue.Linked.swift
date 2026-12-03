@@ -16,6 +16,5 @@
 
     extension __QueueLinked: Copyable where S: Copyable, Element: ~Copyable {}
 
-    extension __QueueLinked: @unsafe @unchecked Sendable
-    where S: Sendable, S: ~Copyable, Element: ~Copyable {}
+    extension __QueueLinked: Sendable where S: Sendable, S: ~Copyable, Element: ~Copyable {}
 #endif
