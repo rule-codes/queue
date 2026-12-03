@@ -1,6 +1,6 @@
 #if BufferLinked
-    public import Buffer_Linked_Primitive
-    public import Buffer_Ring_Primitive
+    public import Buffer_Linked
+    public import Buffer_Ring
 
     extension __QueueLinked where Element: ~Copyable, S: ~Copyable {
 

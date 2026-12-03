@@ -1,5 +1,5 @@
 #if BufferLinked
-    import Buffer_Ring_Primitive
+    import Buffer_Ring
     import Index
     import Testing
 

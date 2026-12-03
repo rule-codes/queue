@@ -1,5 +1,5 @@
 #if BufferLinked
-    public import Buffer_Linked_Primitive
+    public import Buffer_Linked
     public import Queue_Primitive
     public import Store
 

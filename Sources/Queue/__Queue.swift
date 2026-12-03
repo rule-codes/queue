@@ -1,11 +1,10 @@
 public import Buffer
-public import Buffer_Ring_Bounded_Primitive
-public import Buffer_Ring_Primitive
+public import Buffer_Ring
 public import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Queue_Primitive
 public import Storage
 
@@ -22,7 +21,7 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func enqueue<E: ~Copyable>(_ element: consuming E)
     where
-        S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         store.withUnique(consuming: element) { ring, element in
             ring.pushBack(element)
@@ -46,9 +45,7 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func enqueue<E: ~Copyable>(_ element: consuming E) -> E?
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
         store.withUnique(consuming: element) { ring, element in
             ring.push.back(element)
@@ -73,9 +70,9 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func clear<E>()
     where
-        S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        self.store = Ownership.Shared(
+        self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
                 minimumCapacity: store.capacity
             )
@@ -85,11 +82,9 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func clear<E>()
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        self.store = Ownership.Shared(
+        self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
                 minimumCapacity: store.capacity
             )
@@ -110,7 +105,7 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func reserve<E: ~Copyable>(_ minimumCapacity: Index::Index<E>.Count)
     where
-        S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         store.withUnique { ring in
             ring.reserveCapacity(minimumCapacity)
@@ -126,7 +121,7 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func compact<E: ~Copyable>()
     where
-        S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         store.withUnique { ring in
             ring.compact()

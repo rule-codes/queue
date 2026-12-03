@@ -1,13 +1,11 @@
 import Buffer
 import Buffer_Ring
-import Buffer_Ring_Bounded_Primitive
-import Buffer_Ring_Primitive
 import Buffer_Test_Support
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Queue
 import Sequence
 import Storage
@@ -22,11 +20,11 @@ private typealias BoundedRing<E: ~Copyable> = Buffer<HeapStorage<E>>.Ring.Bounde
 
 private typealias MoveQueue<E: ~Copyable> = Queue<E>
 
-private typealias CoWQueue<E: ~Copyable> = __Queue<Ownership.Shared<E, GrowableRing<E>>>
+private typealias CoWQueue<E: ~Copyable> = __Queue<Buffer<GrowableRing<E>>.Shared>
 
 private typealias FixedQueue<E: ~Copyable> = Queue<E>.Bounded
 
-private typealias CoWFixedQueue<E: ~Copyable> = __Queue<Ownership.Shared<E, BoundedRing<E>>>
+private typealias CoWFixedQueue<E: ~Copyable> = __Queue<Buffer<BoundedRing<E>>.Shared>
 
 enum `Queue Tests` {}
 
@@ -63,7 +61,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
     func `the shared growable-ring column obeys the seam ledger laws`() {
         let violations = Seam.Ledger.violations(
             makeEmpty: {
-                Ownership.Shared(GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)))
+                Buffer<GrowableRing<Int>>.Shared(GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)))
             },
             element: { $0 }
         )
@@ -73,7 +71,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
     @Test
     func `the shared bounded-ring column obeys the seam ledger laws`() {
         let violations = Seam.Ledger.violations(
-            makeEmpty: { Ownership.Shared(BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4))) },
+            makeEmpty: { Buffer<BoundedRing<Int>>.Shared(BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4))) },
             element: { $0 }
         )
         #expect(violations.isEmpty, "\(violations)")
@@ -356,7 +354,7 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
     func `the boxed move-only lane tears down via the box drain`() {
         QueueProbe2.reset()
         do {
-            var q = __Queue<Ownership.Shared<QueueItem2, GrowableRing<QueueItem2>>>(
+            var q = __Queue<Buffer<GrowableRing<QueueItem2>>.Shared>(
                 minimumCapacity: 2
             )
             q.enqueue(QueueItem2(1))
