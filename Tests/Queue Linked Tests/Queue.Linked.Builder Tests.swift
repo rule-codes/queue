@@ -6,7 +6,7 @@
     @testable import Queue_Linked
 
     @Suite
-    struct `Queue.Linked.Builder` {
+    struct `Queue.Linked.Builder Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
@@ -17,7 +17,7 @@
         init(_ value: Int) { self.value = value }
     }
 
-    extension `Queue.Linked.Builder` {
+    extension `Queue.Linked.Builder Tests` {
         fileprivate static func collected(
             _ queue: consuming Queue<Int>.Linked
         ) -> [Int] {
@@ -41,7 +41,7 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.Integration {
+    extension `Queue.Linked.Builder Tests`.Integration {
 
         @Test
         func `Declaration order = enqueue order = dequeue order`() {
@@ -57,12 +57,12 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.Unit {
+    extension `Queue.Linked.Builder Tests`.Unit {
 
         @Test
         func `Single element expression`() {
             let queue = Queue<Int>.Linked { 42 }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [42])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [42])
         }
 
         @Test
@@ -72,14 +72,14 @@
                 2
                 3
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 2, 3])
         }
 
         @Test
         func `Optional element - some`() {
             let value: Int? = 42
             let queue = Queue<Int>.Linked { value }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [42])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [42])
         }
 
         @Test
@@ -100,7 +100,7 @@
                 none
                 3
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 2, 3])
         }
 
         @Test
@@ -111,7 +111,7 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.Unit {
+    extension `Queue.Linked.Builder Tests`.Unit {
 
         @Test
         func `Conditional include`() {
@@ -123,7 +123,7 @@
                 }
                 3
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 2, 3])
         }
 
         @Test
@@ -136,7 +136,7 @@
                 }
                 3
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 3])
         }
 
         @Test
@@ -149,7 +149,7 @@
                     2
                 }
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1])
         }
 
         @Test
@@ -162,11 +162,11 @@
                     2
                 }
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [2])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [2])
         }
     }
 
-    extension `Queue.Linked.Builder`.`Edge Case` {
+    extension `Queue.Linked.Builder Tests`.`Edge Case` {
 
         @Test
         func `Deeply nested conditionals`() {
@@ -188,7 +188,7 @@
                 }
                 99
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [0, 1, 3, 4, 99])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [0, 1, 3, 4, 99])
         }
 
         @Test
@@ -205,11 +205,11 @@
                 9
                 10
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == Swift::Array(1...10))
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == Swift::Array(1...10))
         }
     }
 
-    extension `Queue.Linked.Builder`.Integration {
+    extension `Queue.Linked.Builder Tests`.Integration {
 
         @Test
         func `Builder result accepts further enqueues`() {
@@ -219,7 +219,7 @@
             }
             queue.enqueue(3)
             queue.enqueue(4)
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 2, 3, 4])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 2, 3, 4])
         }
 
         @Test
@@ -233,14 +233,14 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.Unit {
+    extension `Queue.Linked.Builder Tests`.Unit {
 
         @Test
         func `Builder with single noncopyable element`() {
             let queue = Queue<Move>.Linked {
                 Move(42)
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [42])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [42])
         }
 
         @Test
@@ -250,7 +250,7 @@
                 Move(2)
                 Move(3)
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 2, 3])
         }
 
         @Test
@@ -263,7 +263,7 @@
                 }
                 Move(3)
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 2, 3])
         }
 
         @Test
@@ -276,7 +276,7 @@
                 }
                 Move(3)
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [1, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [1, 3])
         }
 
         @Test
@@ -289,7 +289,7 @@
                     Move(20)
                 }
             }
-            #expect(`Queue.Linked.Builder`.collected(queue) == [10])
+            #expect(`Queue.Linked.Builder Tests`.collected(queue) == [10])
         }
 
         @Test
@@ -300,12 +300,12 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.Unit {
+    extension `Queue.Linked.Builder Tests`.Unit {
 
         @Test
         func `buildExpression single element`() {
             let result = Queue<Int>.Linked.Builder.buildExpression(42)
-            #expect(`Queue.Linked.Builder`.collected(result) == [42])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [42])
         }
 
         @Test
@@ -316,14 +316,14 @@
                 3
             }
             let result = Queue<Int>.Linked.Builder.buildExpression(input)
-            #expect(`Queue.Linked.Builder`.collected(result) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [1, 2, 3])
         }
 
         @Test
         func `buildExpression optional - some`() {
             let value: Int? = 42
             let result = Queue<Int>.Linked.Builder.buildExpression(value)
-            #expect(`Queue.Linked.Builder`.collected(result) == [42])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [42])
         }
 
         @Test
@@ -342,7 +342,7 @@
                 3
             }
             let result = Queue<Int>.Linked.Builder.buildPartialBlock(first: first)
-            #expect(`Queue.Linked.Builder`.collected(result) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [1, 2, 3])
         }
 
         @Test
@@ -366,7 +366,7 @@
                 accumulated: acc,
                 next: next
             )
-            #expect(`Queue.Linked.Builder`.collected(result) == [1, 2, 3, 4])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [1, 2, 3, 4])
         }
 
         @Test
@@ -383,7 +383,7 @@
                 2
             }
             let result = Queue<Int>.Linked.Builder.buildOptional(component)
-            #expect(`Queue.Linked.Builder`.collected(result) == [1, 2])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [1, 2])
         }
 
         @Test
@@ -401,7 +401,7 @@
                 2
             }
             let result = Queue<Int>.Linked.Builder.buildEither(first: first)
-            #expect(`Queue.Linked.Builder`.collected(result) == [1, 2])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [1, 2])
         }
 
         @Test
@@ -411,7 +411,7 @@
                 4
             }
             let result = Queue<Int>.Linked.Builder.buildEither(second: second)
-            #expect(`Queue.Linked.Builder`.collected(result) == [3, 4])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [3, 4])
         }
 
         @Test
@@ -422,7 +422,7 @@
                 3
             }
             let result = Queue<Int>.Linked.Builder.buildLimitedAvailability(component)
-            #expect(`Queue.Linked.Builder`.collected(result) == [1, 2, 3])
+            #expect(`Queue.Linked.Builder Tests`.collected(result) == [1, 2, 3])
         }
     }
 #endif

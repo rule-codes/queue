@@ -104,6 +104,10 @@ let package = Package(
                     name: "Memory Allocator",
                     package: "memory-allocation"
                 ),
+                .product(
+                    name: "Memory Allocator Protocol",
+                    package: "memory-allocation"
+                ),
                 .product(name: "Index", package: "index"),
                 .product(
                     name: "Ordinal",
@@ -152,6 +156,10 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
+                    package: "memory-allocation"
+                ),
+                .product(
+                    name: "Memory Allocator Protocol",
                     package: "memory-allocation"
                 ),
                 .product(name: "Index", package: "index"),
