@@ -20,9 +20,9 @@
         }
     }
 
-    enum `QueueDifferential Tests` {}
+    enum `Queue.Linked Tests` {}
 
-    extension `QueueDifferential Tests` {
+    extension `Queue.Linked Tests` {
         @Suite
         struct `Queue.Linked — differential vs array oracle` {
 

@@ -40,14 +40,16 @@
             do throws(Buffer<S>.Linked<1>.Error) {
                 try _buffer.insertBack(element)
             } catch {
+                // swift-linter:disable:next fatal error outside tests
+                // REASON: the only error is `capacityExceeded`, and capacity was ensured above.
                 fatalError("Queue.Linked.enqueue: insertion failed after capacity ensured: \(error)")
             }
         }
 
         @inlinable
-        public mutating func reserve(_ minimumCapacity: Int)
+        public mutating func reserve(_ minimumCapacity: Index::Index<Element>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
-            _buffer.ensureCapacity(minimumCapacity)
+            _buffer.ensureCapacity(Int(bitPattern: minimumCapacity))
         }
     }
 

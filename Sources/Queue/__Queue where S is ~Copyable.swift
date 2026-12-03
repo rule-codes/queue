@@ -59,14 +59,9 @@ extension __Queue where S: ~Copyable {
 extension __Queue where S: ~Copyable {
 
     @inlinable
-    public mutating func clear<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        keepingCapacity: Bool = true
-    )
+    public mutating func clear<E: ~Copyable, Resource: Memory.Growable & ~Copyable>()
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         store.removeAll()
-        if !keepingCapacity {
-            store = S(minimumCapacity: .zero)
-        }
     }
 
     @inlinable
@@ -76,14 +71,13 @@ extension __Queue where S: ~Copyable {
     }
 
     @inlinable
-    public mutating func clear<E>(keepingCapacity: Bool = true)
+    public mutating func clear<E>()
     where
         S == Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>
     {
-        let capacity: Index::Index<E>.Count = keepingCapacity ? store.capacity : .zero
         self.store = Ownership.Shared(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
-                minimumCapacity: capacity
+                minimumCapacity: store.capacity
             )
         )
     }
@@ -152,21 +146,5 @@ extension __Queue where S: ~Copyable {
     public func clone<E>() -> Self
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
         Self(store: store.clone())
-    }
-}
-
-extension __Queue: Equatable where S: Equatable {
-
-    @inlinable
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.store == rhs.store
-    }
-}
-
-extension __Queue: Hashable where S: Hashable {
-
-    @inlinable
-    public func hash(into hasher: inout Hasher) {
-        store.hash(into: &hasher)
     }
 }

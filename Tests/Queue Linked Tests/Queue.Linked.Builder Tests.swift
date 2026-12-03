@@ -1,5 +1,6 @@
 #if BufferLinked
     import Buffer_Ring_Primitive
+    import Index
     import Testing
 
     @testable import Queue_Linked
@@ -9,14 +10,6 @@
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-    }
-
-    extension `Queue.Linked.Builder` {
-        @Suite struct `Non Copyable` {}
-
-        @Suite struct `Static Methods` {}
-
-        @Suite struct FIFOSemantics {}
     }
 
     private struct Move: ~Copyable {
@@ -48,7 +41,7 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.FIFOSemantics {
+    extension `Queue.Linked.Builder`.Integration {
 
         @Test
         func `Declaration order = enqueue order = dequeue order`() {
@@ -231,7 +224,7 @@
 
         @Test
         func `README reserve-capacity example matches shipped API`() {
-            var reserved = Queue<Int>.Linked(reservingCapacity: 8)
+            var reserved = Queue<Int>.Linked(reservingCapacity: Index<Int>.Count(8))
             reserved.enqueue(1)
             reserved.enqueue(2)
             reserved.enqueue(3)
@@ -240,7 +233,7 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.`Non Copyable` {
+    extension `Queue.Linked.Builder`.Unit {
 
         @Test
         func `Builder with single noncopyable element`() {
@@ -307,7 +300,7 @@
         }
     }
 
-    extension `Queue.Linked.Builder`.`Static Methods` {
+    extension `Queue.Linked.Builder`.Unit {
 
         @Test
         func `buildExpression single element`() {

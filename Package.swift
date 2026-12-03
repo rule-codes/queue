@@ -19,13 +19,11 @@ let package = Package(
 
         .library(name: "Queue", targets: ["Queue"]),
 
-        .library(name: "Queue Test Support", targets: ["Queue Test Support"]),
         .library(name: "Queue Linked Primitive", targets: ["Queue Linked Primitive"]),
         .library(name: "Queue Linked", targets: ["Queue Linked"]),
-        .library(name: "Queue Linked Test Support", targets: ["Queue Linked Test Support"]),
     ],
     traits: [
-        .trait(name: "BufferLinked", description: "Queue Linked: linked queues, over Buffer Linked"),
+        .trait(name: "BufferLinked", description: "Queue Linked: linked queues, over Buffer Linked")
     ],
     dependencies: [
         .package(
@@ -170,24 +168,15 @@ let package = Package(
             ]
         ),
 
-        .target(
-            name: "Queue Test Support",
-            dependencies: [
-                .target(name: "Queue"),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
-            ],
-            path: "Tests/Support"
-        ),
-
         .testTarget(
             name: "Queue Tests",
             dependencies: [
                 .target(name: "Queue"),
                 .target(name: "Queue Small Primitive"),
-                .target(name: "Queue Test Support"),
+                .product(
+                    name: "Buffer Test Support",
+                    package: "buffer"
+                ),
                 .product(
                     name: "Tagged",
                     package: "tagged"
@@ -222,19 +211,11 @@ let package = Package(
             ],
             path: "Sources/Queue Linked"
         ),
-        .target(
-            name: "Queue Linked Test Support",
-            dependencies: [
-                .target(name: "Queue Linked"),
-                .product(name: "Index Test Support", package: "index"),
-            ],
-            path: "Tests/Queue Linked Test Support"
-        ),
         .testTarget(
             name: "Queue Linked Tests",
             dependencies: [
                 .target(name: "Queue Linked"),
-                .target(name: "Queue Linked Test Support"),
+                .product(name: "Index", package: "index"),
 
                 .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
             ],

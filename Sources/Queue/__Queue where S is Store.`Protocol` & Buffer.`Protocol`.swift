@@ -94,3 +94,16 @@ extension __Queue where S: Copyable, S: Store.`Protocol` {
         return result
     }
 }
+
+extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+
+    @inlinable
+    public func forEach(_ body: (borrowing S.Element) -> Void) {
+        var slot: Index = .zero
+        let end = count.map(Ordinal.init)
+        while slot < end {
+            body(store[slot])
+            slot = slot.successor.saturating()
+        }
+    }
+}

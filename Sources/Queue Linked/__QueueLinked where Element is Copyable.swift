@@ -16,7 +16,7 @@
         @inlinable
         public mutating func drain(
             while predicate: (borrowing Element) -> Bool,
-            _ body: (consuming Element) -> Void
+            into body: (consuming Element) -> Void
         ) {
             while let front = peek(), predicate(front) {
                 guard let next = dequeue() else { break }
@@ -24,6 +24,8 @@
             }
         }
 
+        // swift-linter:disable:next compound identifier
+        // REASON: mirrors `Swift.Sequence.makeIterator()`; the move-only storage cannot conform to `Sequence`.
         @inlinable
         public func makeIterator() -> [Element].Iterator { _buffer.makeIterator() }
     }

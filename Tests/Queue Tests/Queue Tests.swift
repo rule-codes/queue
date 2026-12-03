@@ -177,7 +177,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
         var q = MoveQueue<Int>(minimumCapacity: 4)
         q.enqueue(1)
         q.enqueue(2)
-        q.clear(keepingCapacity: true)
+        q.clear()
         let isEmpty = q.isEmpty
         #expect(isEmpty)
         let kept = q.capacity >= Index<Int>.Count(4)
@@ -423,6 +423,7 @@ private enum QueueProbe {
 }
 
 extension QueueProbe {
+    // SAFETY: only the tests of the serialized suite `Queue Teardown Tests` touch it, one at a time.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -439,6 +440,7 @@ private enum QueueProbe2 {
 }
 
 extension QueueProbe2 {
+    // SAFETY: only the tests of the serialized suite `Queue Teardown Tests` touch it, one at a time.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
