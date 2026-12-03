@@ -1,6 +1,5 @@
 #if BufferLinked
     public import Buffer_Linked_Primitive
-    public import Queue_Linked_Primitive
 
     extension __QueueLinked
     where

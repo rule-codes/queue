@@ -19,7 +19,6 @@ let package = Package(
 
         .library(name: "Queue", targets: ["Queue"]),
 
-        .library(name: "Queue Linked Primitive", targets: ["Queue Linked Primitive"]),
         .library(name: "Queue Linked", targets: ["Queue Linked"]),
     ],
     traits: [
@@ -197,23 +196,13 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Queue Linked Primitive",
+            name: "Queue Linked",
             dependencies: [
                 .target(name: "Queue Primitive"),
                 .target(name: "Queue"),
                 .product(name: "Buffer Linked Primitive", package: "buffer-linked"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
-            ],
-            path: "Sources/Queue Linked Primitive"
-        ),
-        .target(
-            name: "Queue Linked",
-            dependencies: [
-                .target(name: "Queue Linked Primitive"),
-                .target(name: "Queue"),
-                .product(name: "Buffer Linked Primitive", package: "buffer-linked"),
-                .product(name: "Index", package: "index"),
 
                 .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
             ],

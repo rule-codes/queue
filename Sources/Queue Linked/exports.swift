@@ -1,4 +1,5 @@
 #if BufferLinked
+    @_exported public import Buffer_Linked_Primitive
+    @_exported public import Index
     @_exported public import Queue
-    @_exported public import Queue_Linked_Primitive
 #endif
