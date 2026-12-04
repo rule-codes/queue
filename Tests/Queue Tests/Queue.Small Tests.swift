@@ -1,7 +1,7 @@
 import Index
 import Memory_Small
 import Queue
-import Queue_Small_Primitive
+import Queue_Small
 import Testing
 
 enum `Queue.Small Tests` {}

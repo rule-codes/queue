@@ -13,11 +13,9 @@ let package = Package(
     ],
     products: [
 
-        .library(name: "Queue Primitive", targets: ["Queue Primitive"]),
-
-        .library(name: "Queue Small Primitive", targets: ["Queue Small Primitive"]),
-
         .library(name: "Queue", targets: ["Queue"]),
+
+        .library(name: "Queue Small", targets: ["Queue Small"]),
 
         .library(name: "Queue Linked", targets: ["Queue Linked"]),
     ],
@@ -64,26 +62,9 @@ let package = Package(
     targets: [
 
         .target(
-            name: "Queue Primitive",
+            name: "Queue Small",
             dependencies: [
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Affine", package: "affine"),
-            ]
-        ),
-
-        .target(
-            name: "Queue Small Primitive",
-            dependencies: [
-                .target(name: "Queue Primitive"),
+                .target(name: "Queue"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
@@ -96,7 +77,6 @@ let package = Package(
         .target(
             name: "Queue",
             dependencies: [
-                .target(name: "Queue Primitive"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
@@ -117,7 +97,7 @@ let package = Package(
             name: "Queue Tests",
             dependencies: [
                 .target(name: "Queue"),
-                .target(name: "Queue Small Primitive"),
+                .target(name: "Queue Small"),
                 .product(
                     name: "Buffer Test Support",
                     package: "buffer"
@@ -136,7 +116,6 @@ let package = Package(
         .target(
             name: "Queue Linked",
             dependencies: [
-                .target(name: "Queue Primitive"),
                 .target(name: "Queue"),
                 .product(name: "Buffer Linked", package: "buffer"),
                 .product(name: "Index", package: "index"),

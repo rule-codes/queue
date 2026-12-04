@@ -1,14 +1,13 @@
 import Affine
 public import Buffer
-import Index
+public import Index
 import Ordinal
-public import Queue_Primitive
 public import Store
 
 extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
-    public var count: Index.Count {
+    public var count: Index::Index<S.Element>.Count {
         store.count
     }
 
@@ -16,10 +15,10 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     public var isEmpty: Bool { store.isEmpty }
 
     @inlinable
-    public var capacity: Index.Count { store.capacity }
+    public var capacity: Index::Index<S.Element>.Count { store.capacity }
 
     @inlinable
-    public var freeCapacity: Index.Count {
+    public var freeCapacity: Index::Index<S.Element>.Count {
         store.capacity.subtract.saturating(store.count)
     }
 }
@@ -51,7 +50,7 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
-    public subscript(_ index: Index) -> S.Element {
+    public subscript(_ index: Index::Index<S.Element>) -> S.Element {
         _read {
             precondition(index < count, "Index out of bounds")
             yield store[index]
@@ -64,7 +63,7 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     }
 
     @inlinable
-    public func withElement<R>(at index: Index, _ body: (borrowing S.Element) -> R) -> R {
+    public func withElement<R>(at index: Index::Index<S.Element>, _ body: (borrowing S.Element) -> R) -> R {
         precondition(index < count, "Index out of bounds")
         return body(store[index])
     }
@@ -79,7 +78,7 @@ extension __Queue where S: ~Copyable, S.Element: Copyable, S: Store.`Protocol` &
     }
 
     @inlinable
-    public func element(at index: Index) -> S.Element? {
+    public func element(at index: Index::Index<S.Element>) -> S.Element? {
         guard index < count else { return nil }
         return store[index]
     }
@@ -99,7 +98,7 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
     public func forEach(_ body: (borrowing S.Element) -> Void) {
-        var slot: Index = .zero
+        var slot: Index::Index<S.Element> = .zero
         let end = count.map(Ordinal.init)
         while slot < end {
             body(store[slot])

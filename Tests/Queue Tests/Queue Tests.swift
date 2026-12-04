@@ -1,11 +1,11 @@
 import Buffer
 import Buffer_Ring
+import Buffer_Shared
 import Buffer_Test_Support
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Buffer_Shared
 import Queue
 import Sequence
 import Storage
