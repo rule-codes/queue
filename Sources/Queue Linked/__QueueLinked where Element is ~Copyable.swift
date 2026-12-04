@@ -46,9 +46,16 @@
         }
 
         @inlinable
-        public mutating func reserve(_ minimumCapacity: Index::Index<Element>.Count)
+        public mutating func reserve(minimum minimumCapacity: Index::Index<Element>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
             _buffer.ensureCapacity(Int(bitPattern: minimumCapacity))
+        }
+
+        @available(*, deprecated, renamed: "reserve(minimum:)")
+        @inlinable
+        public mutating func reserve(_ minimumCapacity: Index::Index<Element>.Count)
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
+            reserve(minimum: minimumCapacity)
         }
     }
 

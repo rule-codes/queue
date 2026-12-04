@@ -189,7 +189,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
     func `reserve and compact reshape the growable column`() {
         var q = MoveQueue<Int>(minimumCapacity: 1)
         q.enqueue(1)
-        q.reserve(Index<Int>.Count(8))
+        q.reserve(minimum: Index<Int>.Count(8))
         let grown = q.capacity >= Index<Int>.Count(8)
         #expect(grown)
         q.compact()

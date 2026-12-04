@@ -46,7 +46,7 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
         let front = q.dequeue()
         #expect(front == 10)
 
-        q.reserve(Index<Int>.Count(32))
+        q.reserve(minimum: Index<Int>.Count(32))
         #expect(q.capacity >= Index<Int>.Count(32))
         q.compact()
         #expect(q.count == Index<Int>.Count(2))

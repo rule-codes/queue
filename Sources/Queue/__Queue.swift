@@ -95,20 +95,38 @@ extension __Queue where S: ~Copyable {
 
     @inlinable
     public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        _ minimumCapacity: Index::Index<E>.Count
+        minimum minimumCapacity: Index::Index<E>.Count
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         store.reserveCapacity(minimumCapacity)
     }
 
+    @available(*, deprecated, renamed: "reserve(minimum:)")
     @inlinable
-    public mutating func reserve<E: ~Copyable>(_ minimumCapacity: Index::Index<E>.Count)
+    public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        _ minimumCapacity: Index::Index<E>.Count
+    )
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
+        reserve(minimum: minimumCapacity)
+    }
+
+    @inlinable
+    public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index::Index<E>.Count)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         store.withUnique { ring in
             ring.reserveCapacity(minimumCapacity)
         }
+    }
+
+    @available(*, deprecated, renamed: "reserve(minimum:)")
+    @inlinable
+    public mutating func reserve<E: ~Copyable>(_ minimumCapacity: Index::Index<E>.Count)
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
+    {
+        reserve(minimum: minimumCapacity)
     }
 
     @inlinable
