@@ -72,7 +72,11 @@
         public mutating func dequeue() -> Element? { _buffer.remove(from: .front) }
 
         @inlinable
-        public mutating func clear() { _buffer.removeAll() }
+        public mutating func removeAll() { _buffer.removeAll() }
+
+        @available(*, deprecated, renamed: "removeAll()")
+        @inlinable
+        public mutating func clear() { removeAll() }
     }
 
     extension __QueueLinked

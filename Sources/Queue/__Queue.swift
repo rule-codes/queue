@@ -32,7 +32,7 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func enqueue<E: ~Copyable>(_ element: consuming E) -> E?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        store.push.back(element)
+        store.push(element, to: .back)
     }
 
     /// Appends `element` at the back, or hands it back when the queue is full.
@@ -45,7 +45,7 @@ extension __Queue where S: ~Copyable {
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
         store.modify(consuming: element) { ring, element in
-            ring.push.back(element)
+            ring.push(element, to: .back)
         }
     }
 }
@@ -61,7 +61,7 @@ extension __Queue where S: ~Copyable {
     @inlinable
     public mutating func clear<E: ~Copyable>()
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
-        store.remove.all()
+        store.removeAll()
     }
 
     @inlinable
