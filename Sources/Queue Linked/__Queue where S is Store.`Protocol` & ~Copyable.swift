@@ -7,7 +7,7 @@
 
         public typealias Linked =
             __QueueLinked<
-                S.Element, Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<S.Element, 1>>
+                S.Element, Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<S.Element>.Node<1>>
             >
     }
 #endif

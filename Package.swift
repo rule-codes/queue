@@ -27,7 +27,7 @@ let package = Package(
             url: "https://github.com/rule-codes/store",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Ring", "Linked", "Shared"]),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Ring", "Linked", "Sharing"]),
         .package(
             url: "https://github.com/rule-codes/storage",
             branch: "main",
@@ -69,7 +69,7 @@ let package = Package(
                 .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Small", package: "memory"),
             ]
         ),
@@ -80,11 +80,9 @@ let package = Package(
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Store", package: "store"),
-                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Span", package: "span"),

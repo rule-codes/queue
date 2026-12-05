@@ -108,7 +108,7 @@
 
         @inlinable
         public init(@Queue<Element>.Linked.Builder _ builder: () -> Queue<Element>.Linked)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
             self = builder()
         }
     }

@@ -1,10 +1,8 @@
 public import Buffer
 public import Buffer_Ring
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Storage
 
 extension __Queue where S: ~Copyable {
@@ -14,7 +12,7 @@ extension __Queue where S: ~Copyable {
         _ element: consuming E
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        store.pushBack(element)
+        store.push(element, to: .back)
     }
 
     @inlinable
@@ -22,8 +20,8 @@ extension __Queue where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.withUnique(consuming: element) { ring, element in
-            ring.pushBack(element)
+        store.modify(consuming: element) { ring, element in
+            ring.push(element, to: .back)
         }
     }
 
@@ -46,7 +44,7 @@ extension __Queue where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
-        store.withUnique(consuming: element) { ring, element in
+        store.modify(consuming: element) { ring, element in
             ring.push.back(element)
         }
     }
@@ -98,7 +96,7 @@ extension __Queue where S: ~Copyable {
         minimum minimumCapacity: Index::Index<E>.Count
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        store.reserveCapacity(minimumCapacity)
+        store.reserve(minimum: minimumCapacity)
     }
 
     @available(*, deprecated, renamed: "reserve(minimum:)")
@@ -115,8 +113,8 @@ extension __Queue where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.withUnique { ring in
-            ring.reserveCapacity(minimumCapacity)
+        store.modify { ring in
+            ring.reserve(minimum: minimumCapacity)
         }
     }
 
@@ -140,7 +138,7 @@ extension __Queue where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
-        store.withUnique { ring in
+        store.modify { ring in
             ring.compact()
         }
     }

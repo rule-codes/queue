@@ -1,10 +1,8 @@
 public import Buffer
 public import Buffer_Ring
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Storage
 
 @_documentation(visibility: public)

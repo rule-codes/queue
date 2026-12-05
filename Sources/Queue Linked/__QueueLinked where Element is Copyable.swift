@@ -6,7 +6,7 @@
         Element: Copyable,
         S: ~Copyable,
         S: Store.Generational.`Protocol`,
-        S.Element == Node<Element, 1>
+        S.Element == Buffer<Element>.Node<1>
     {
 
         @inlinable

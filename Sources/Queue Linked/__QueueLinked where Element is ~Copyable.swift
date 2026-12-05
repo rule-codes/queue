@@ -7,7 +7,7 @@
         Element: ~Copyable,
         S: ~Copyable,
         S: Store.Generational.`Protocol`,
-        S.Element == Node<Element, 1>
+        S.Element == Buffer<Element>.Node<1>
     {
 
         @inlinable
@@ -29,15 +29,15 @@
         Element: ~Copyable,
         S: ~Copyable,
         S: Store.Generational.`Protocol`,
-        S.Element == Node<Element, 1>
+        S.Element == Buffer<Element>.Node<1>
     {
 
         @inlinable
         public mutating func enqueue(_ element: consuming Element)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
-            if _buffer.isFull { _buffer.ensureCapacity(_buffer.count + 1) }
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
+            if _buffer.isFull { _buffer.reserve(minimum: .init(UInt(_buffer.count + 1))) }
             do throws(Buffer<S>.Linked<1>.Error) {
-                try _buffer.insertBack(element)
+                try _buffer.insert(element, at: .back)
             } catch {
                 // swift-linter:disable:next fatal error outside tests
                 // REASON: the only error is `capacityExceeded`, and capacity was ensured above.
@@ -47,8 +47,8 @@
 
         @inlinable
         public mutating func reserve(minimum minimumCapacity: Index::Index<Element>.Count)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
-            _buffer.ensureCapacity(Int(bitPattern: minimumCapacity))
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
+            _buffer.reserve(minimum: .init(UInt(Int(bitPattern: minimumCapacity))))
         }
 
         @available(*, deprecated, renamed: "reserve(minimum:)")
@@ -64,12 +64,12 @@
         Element: ~Copyable,
         S: ~Copyable,
         S: Store.Generational.`Protocol`,
-        S.Element == Node<Element, 1>
+        S.Element == Buffer<Element>.Node<1>
     {
 
         @inlinable
         @discardableResult
-        public mutating func dequeue() -> Element? { _buffer.removeFront() }
+        public mutating func dequeue() -> Element? { _buffer.remove(from: .front) }
 
         @inlinable
         public mutating func clear() { _buffer.removeAll() }
@@ -80,11 +80,11 @@
         Element: ~Copyable,
         S: ~Copyable,
         S: Store.Generational.`Protocol`,
-        S.Element == Node<Element, 1>
+        S.Element == Buffer<Element>.Node<1>
     {
 
         @inlinable
-        public func peek<R>(_ body: (borrowing Element) -> R) -> R? { _buffer.peekFront(body) }
+        public func peek<R>(_ body: (borrowing Element) -> R) -> R? { _buffer.peek(at: .front, body) }
 
         @inlinable
         public func forEach(_ body: (borrowing Element) -> Void) { _buffer.forEach(body) }
