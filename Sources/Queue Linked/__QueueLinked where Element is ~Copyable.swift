@@ -54,7 +54,7 @@
         @available(*, deprecated, renamed: "reserve(minimum:)")
         @inlinable
         public mutating func reserve(_ minimumCapacity: Index::Index<Element>.Count)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Node<Element, 1>> {
+        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
             reserve(minimum: minimumCapacity)
         }
     }
