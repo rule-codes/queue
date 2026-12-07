@@ -32,7 +32,7 @@
                 var queue = Queue<Int>.Linked()
                 var oracle: [Int] = []
 
-                (0..<600).forEach { step in
+                for step in 0..<600 {
                     let op = rng.next() % 5
                     let value = Int(rng.next() % 10)
                     switch op {
@@ -68,7 +68,7 @@
             func `move-only elements drain in FIFO order`() {
                 struct Token: ~Copyable { let value: Int }
                 var queue = Queue<Token>.Linked()
-                (0..<200).forEach { value in queue.enqueue(Token(value: value)) }
+                for value in 0..<200 { queue.enqueue(Token(value: value)) }
 
                 var drained: [Int] = []
                 while let token = queue.dequeue() {

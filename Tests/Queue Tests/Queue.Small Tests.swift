@@ -24,7 +24,7 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
         let empty = q.isEmpty
         #expect(empty)
 
-        (1...16).forEach { q.enqueue($0) }
+        for element in 1...16 { q.enqueue(element) }
         #expect(q.count == Index<Int>.Count(16))
 
         var seen: [Int] = []
