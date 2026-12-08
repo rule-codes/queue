@@ -1,8 +1,0 @@
-description: "Queue<S> — a FIFO queue generic over its ring storage column; O(1) enqueue/dequeue, with ownership and capacity decided by the column."
-topics:
-  - molecules
-  - queue
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
