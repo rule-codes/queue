@@ -1,6 +1,6 @@
 # queue
 
-Use this package when elements, including `~Copyable` ones, must leave in the order they arrived: enqueue at the back, dequeue from the front, nothing else. Start from `Queue<E>` (growable, unique storage). Use `Queue<E>.Bounded` when capacity is fixed and a full queue must refuse work; use `Queue<E>.Small<n>` to keep a small queue inline before it spills to the heap; use `__Queue<Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>>` (or its `.Ring.Bounded` counterpart) when copies of a queue must be cheap and share storage until written. Every form is a `__Queue<S>` over a different store. When elements must also enter or leave at the other end, use the sibling swift-deque instead.
+Use this package when elements, including `~Copyable` ones, must leave in the order they arrived: enqueue at the back, dequeue from the front, nothing else. Start from `Queue<E>` (growable, unique storage). Use `Queue<E>.Bounded` when capacity is fixed and a full queue must refuse work; use `Queue<E>.Small<n>` to keep a small queue inline before it spills to the heap; use `__Queue<Ownership.Shared<E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>>` (or its `.Ring.Bounded` counterpart) when copies of a queue must be cheap and share storage until written. Every form is a `__Queue<S>` over a different store. When elements must also enter or leave at the other end, use the sibling deque instead.
 
 ## Laws
 
