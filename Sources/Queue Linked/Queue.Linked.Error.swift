@@ -1,5 +1,6 @@
 #if BufferLinked
     @_documentation(visibility: public)
+    @frozen
     public enum __QueueLinkedError: Swift::Error, Sendable, Equatable {
 
         case invalidCapacity

@@ -25,20 +25,12 @@ extension __Queue where S: ~Copyable {
         }
     }
 
-    /// Appends `element` at the back, or hands it back when the queue is full.
-    ///
-    /// - Returns: `nil` when the element was enqueued; the refused element
-    ///   itself when `count` equals `capacity`, so it is never destroyed.
     @inlinable
     public mutating func enqueue<E: ~Copyable>(_ element: consuming E) -> E?
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
         store.push(element, to: .back)
     }
 
-    /// Appends `element` at the back, or hands it back when the queue is full.
-    ///
-    /// - Returns: `nil` when the element was enqueued; the refused element
-    ///   itself when `count` equals `capacity`, so it is never destroyed.
     @inlinable
     public mutating func enqueue<E: ~Copyable>(_ element: consuming E) -> E?
     where
@@ -46,6 +38,21 @@ extension __Queue where S: ~Copyable {
     {
         store.modify(consuming: element) { ring, element in
             ring.push(element, to: .back)
+        }
+    }
+}
+
+extension __Queue where S: ~Copyable {
+
+    @inlinable
+    public mutating func drain<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(into other: inout Self)
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
+        if other.isEmpty {
+            swap(&self.store, &other.store)
+            return
+        }
+        while let element = dequeue() {
+            other.enqueue(element)
         }
     }
 }

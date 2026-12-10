@@ -18,6 +18,8 @@ let package = Package(
         .library(name: "Queue Small", targets: ["Queue Small"]),
 
         .library(name: "Queue Linked", targets: ["Queue Linked"]),
+
+        .library(name: "Queue Test Support", targets: ["Queue Test Support"]),
     ],
     traits: [
         .trait(name: "BufferLinked", description: "Queue Linked: linked queues, over Buffer Linked")
@@ -91,10 +93,20 @@ let package = Package(
             ]
         ),
 
+        .target(
+            name: "Queue Test Support",
+            dependencies: [
+                .target(name: "Queue"),
+                .product(name: "Buffer Test Support", package: "buffer"),
+            ],
+            path: "Tests/Support"
+        ),
+
         .testTarget(
             name: "Queue Tests",
             dependencies: [
                 .target(name: "Queue"),
+                .target(name: "Queue Test Support"),
                 .target(name: "Queue Small"),
                 .product(
                     name: "Buffer Test Support",

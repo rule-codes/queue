@@ -5,6 +5,7 @@
     extension __QueueLinked where Element: ~Copyable, S: ~Copyable {
 
         @resultBuilder
+        @frozen
         public enum Builder {
 
             @inlinable
