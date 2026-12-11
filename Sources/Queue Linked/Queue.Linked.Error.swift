@@ -1,6 +1,6 @@
 #if BufferLinked
+    // UNFROZEN: the failures of a linked queue, which gain cases as it grows.
     @_documentation(visibility: public)
-    @frozen
     public enum __QueueLinkedError: Swift::Error, Sendable, Equatable {
 
         case invalidCapacity

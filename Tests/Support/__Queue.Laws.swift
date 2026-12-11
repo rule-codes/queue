@@ -3,7 +3,6 @@ public import Queue
 
 extension __Queue where S: ~Copyable {
 
-    @frozen
     public enum Laws {}
 }
 
