@@ -51,12 +51,6 @@
             _buffer.reserve(minimum: .init(UInt(Int(bitPattern: minimumCapacity))))
         }
 
-        @available(*, deprecated, renamed: "reserve(minimum:)")
-        @inlinable
-        public mutating func reserve(_ minimumCapacity: Index::Index<Element>.Count)
-        where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
-            reserve(minimum: minimumCapacity)
-        }
     }
 
     extension __QueueLinked
@@ -74,9 +68,6 @@
         @inlinable
         public mutating func removeAll() { _buffer.removeAll() }
 
-        @available(*, deprecated, renamed: "removeAll()")
-        @inlinable
-        public mutating func clear() { removeAll() }
     }
 
     extension __QueueLinked

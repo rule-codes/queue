@@ -106,15 +106,6 @@ extension __Queue where S: ~Copyable {
         store.reserve(minimum: minimumCapacity)
     }
 
-    @available(*, deprecated, renamed: "reserve(minimum:)")
-    @inlinable
-    public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        _ minimumCapacity: Index::Index<E>.Count
-    )
-    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
-        reserve(minimum: minimumCapacity)
-    }
-
     @inlinable
     public mutating func reserve<E: ~Copyable>(minimum minimumCapacity: Index::Index<E>.Count)
     where
@@ -123,15 +114,6 @@ extension __Queue where S: ~Copyable {
         store.modify { ring in
             ring.reserve(minimum: minimumCapacity)
         }
-    }
-
-    @available(*, deprecated, renamed: "reserve(minimum:)")
-    @inlinable
-    public mutating func reserve<E: ~Copyable>(_ minimumCapacity: Index::Index<E>.Count)
-    where
-        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
-    {
-        reserve(minimum: minimumCapacity)
     }
 
     @inlinable
