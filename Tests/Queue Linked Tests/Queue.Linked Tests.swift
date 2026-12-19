@@ -60,7 +60,7 @@
                 queue.forEach { (element: borrowing Int) in snapshot.append(copy element) }
                 #expect(snapshot == oracle)
 
-                let iterated = Array(AnyIterator(queue.makeIterator()))
+                let iterated = Array(AnyIterator(queue.iterator()))
                 #expect(iterated == oracle)
             }
 

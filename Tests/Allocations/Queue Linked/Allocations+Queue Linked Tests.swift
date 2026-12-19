@@ -73,8 +73,8 @@
 
         @Test
         func `Linked make iterator by hand`() {
-            Self.record("__QueueLinked.makeIterator()", expected: 2) {
-                var iterator = Self.filled.makeIterator()
+            Self.record("__QueueLinked.iterator()", expected: 2) {
+                var iterator = Self.filled.iterator()
                 Benchmark.consume(iterator.next())
             }
         }

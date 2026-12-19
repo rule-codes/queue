@@ -24,8 +24,6 @@
         }
 
         @inlinable
-        // swift-linter:disable:next compound identifier
-        // REASON: mirrors `Swift.Sequence.makeIterator()`; the move-only storage cannot conform to `Sequence`.
-        public func makeIterator() -> [Element].Iterator { _buffer.makeIterator() }
+        public func iterator() -> [Element].Iterator { _buffer.iterator() }
     }
 #endif
