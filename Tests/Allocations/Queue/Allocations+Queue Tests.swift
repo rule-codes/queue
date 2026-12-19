@@ -144,9 +144,9 @@
 
         @Test
         func `Queue clear by hand`() {
-            Self.record("__Queue.clear()", expected: 0) {
+            Self.record("__Queue.removeAll(capacity:)", expected: 0) {
                 Self.scratch.enqueue(7)
-                Self.scratch.clear()
+                Self.scratch.removeAll(capacity: .kept)
             }
         }
 

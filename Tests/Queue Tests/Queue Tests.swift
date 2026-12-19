@@ -174,7 +174,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
         var q = MoveQueue<Int>(minimumCapacity: 4)
         q.enqueue(1)
         q.enqueue(2)
-        q.clear()
+        q.removeAll(capacity: .kept)
         let isEmpty = q.isEmpty
         #expect(isEmpty)
         let kept = q.capacity >= Index<Int>.Count(4)
@@ -276,7 +276,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         let q2 = q1
         let refused = q1.enqueue(3)
         #expect(refused == 3)
-        q1.clear()
+        q1.removeAll(capacity: .kept)
         let mine = q1.isEmpty
         let theirs: Index<Int>.Count = q2.count
         #expect(mine)

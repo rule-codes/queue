@@ -60,37 +60,45 @@ extension __Queue where S: ~Copyable {
 extension __Queue where S: ~Copyable {
 
     @inlinable
-    public mutating func clear<E: ~Copyable, Resource: Memory.Growable & ~Copyable>()
+    public mutating func removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        capacity: Buffer<S>.Retention
+    )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         store.removeAll()
+        if capacity == .released {
+            store = Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring()
+        }
     }
 
     @inlinable
-    public mutating func clear<E: ~Copyable>()
+    public mutating func removeAll<E: ~Copyable>(capacity: Buffer<S>.Retention)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
         store.removeAll()
+        if capacity == .released {
+            store = .init(minimumCapacity: .zero)
+        }
     }
 
     @inlinable
-    public mutating func clear<E>()
+    public mutating func removeAll<E>(capacity: Buffer<S>.Retention)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
-                minimumCapacity: store.capacity
+                minimumCapacity: capacity == .kept ? store.capacity : .zero
             )
         )
     }
 
     @inlinable
-    public mutating func clear<E>()
+    public mutating func removeAll<E>(capacity: Buffer<S>.Retention)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
-                minimumCapacity: store.capacity
+                minimumCapacity: capacity == .kept ? store.capacity : .zero
             )
         )
     }

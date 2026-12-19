@@ -1,3 +1,4 @@
+import Bit_Vector
 import Index
 import Memory_Small
 import Queue
@@ -56,7 +57,7 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
         #expect(q.count == Index<Int>.Count(2))
         #expect(copy.count == Index<Int>.Count(3))
 
-        q.clear()
+        q.removeAll(capacity: .kept)
         let cleared = q.isEmpty
         #expect(cleared)
     }
