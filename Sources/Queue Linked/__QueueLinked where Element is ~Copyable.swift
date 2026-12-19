@@ -35,14 +35,7 @@
         @inlinable
         public mutating func enqueue(_ element: consuming Element)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
-            if _buffer.isFull { _buffer.reserve(minimum: .init(UInt(_buffer.count + 1))) }
-            do throws(Buffer<S>.Linked<1>.Error) {
-                try _buffer.insert(element, at: .back)
-            } catch {
-                // swift-linter:disable:next fatal error outside tests
-                // REASON: the only error is `capacityExceeded`, and capacity was ensured above.
-                fatalError("Queue.Linked.enqueue: insertion failed after capacity ensured: \(error)")
-            }
+            _buffer.push(element, to: .back)
         }
 
         @inlinable
