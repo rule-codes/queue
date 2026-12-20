@@ -123,6 +123,13 @@ let package = Package(
                 ),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Bit Vector", package: "bit"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Sequence", package: "sequence"),
+                .product(name: "Storage", package: "storage"),
             ]
         ),
         .target(
