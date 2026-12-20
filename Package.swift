@@ -60,6 +60,7 @@ let package = Package(
             url: "https://github.com/rule-codes/tagged",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/bit", branch: "main", traits: ["Vector"]),
     ],
     targets: [
 
@@ -121,17 +122,18 @@ let package = Package(
                     package: "ordinal"
                 ),
                 .product(name: "Memory Small", package: "memory"),
+                .product(name: "Bit Vector", package: "bit"),
             ]
         ),
         .target(
             name: "Queue Linked",
             dependencies: [
                 .target(name: "Queue"),
-                .product(name: "Buffer Linked", package: "buffer"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Store", package: "store"),
+                .product(name: "Buffer Linked", package: "buffer", condition: .when(traits: ["BufferLinked"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["BufferLinked"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["BufferLinked"])),
 
-                .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer", condition: .when(traits: ["BufferLinked"])),
             ],
             path: "Sources/Queue Linked"
         ),
