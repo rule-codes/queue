@@ -171,5 +171,33 @@
                 Benchmark.consume(Linked.Builder.buildLimitedAvailability(Linked()).count)
             }
         }
+
+        @Test
+        func `Linked build expression element by hand`() {
+            Self.record("__QueueLinked.Builder.buildExpression(_: Element)", expected: 3) {
+                Benchmark.consume(Linked.Builder.buildExpression(1 as Int).count)
+            }
+        }
+
+        @Test
+        func `Linked build expression optional by hand`() {
+            Self.record("__QueueLinked.Builder.buildExpression(_: Element?)", expected: 3) {
+                Benchmark.consume(Linked.Builder.buildExpression(nil as Int?).count)
+            }
+        }
+
+        @Test
+        func `Linked build expression sequence by hand`() {
+            Self.record("__QueueLinked.Builder.buildExpression(_: Seq)", expected: 3) {
+                Benchmark.consume(Linked.Builder.buildExpression([Int]()).count)
+            }
+        }
+
+        @Test
+        func `Linked build partial block first void by hand`() {
+            Self.record("__QueueLinked.Builder.buildPartialBlock(first: Void)", expected: 3) {
+                Benchmark.consume(Linked.Builder.buildPartialBlock(first: ()).count)
+            }
+        }
     }
 #endif
