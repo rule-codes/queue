@@ -84,6 +84,12 @@ extension __Queue where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
+        if capacity == .kept, store.isUnique {
+            store.modify { ring in
+                ring.removeAll()
+            }
+            return
+        }
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring(
                 minimumCapacity: capacity == .kept ? store.capacity : .zero
@@ -96,6 +102,12 @@ extension __Queue where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
+        if capacity == .kept, store.isUnique {
+            store.modify { ring in
+                ring.removeAll()
+            }
+            return
+        }
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded(
                 minimumCapacity: capacity == .kept ? store.capacity : .zero

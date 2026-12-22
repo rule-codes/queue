@@ -38,20 +38,215 @@
         }()
         // SAFETY: the counted suite is serialized; each test body leaves this fixture as it found it.
         nonisolated(unsafe) private static var sharedBounded = SharedBounded(capacity: 4)
+        // SAFETY: the counted suite is serialized; each test body leaves this fixture as it found it.
+        nonisolated(unsafe) private static var sharedScratch = Shared(minimumCapacity: 4)
 
         @Test
         func `Queue init minimum capacity by hand`() {
-            Self.record("__Queue.init(minimumCapacity:)", expected: 1) {
+            Self.record(
+                "__Queue.init(minimumCapacity: Index::Index<E>.Count) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 1
+            ) {
                 let made = Unique(minimumCapacity: 4)
                 Benchmark.consume(made.capacity)
             }
         }
 
         @Test
+        func `Queue init shared minimum capacity by hand`() {
+            Self.record(
+                "__Queue.init(minimumCapacity: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 2
+            ) {
+                let made = Shared(minimumCapacity: 4)
+                Benchmark.consume(made.capacity)
+            }
+        }
+
+        @Test
         func `Queue init capacity by hand`() {
-            Self.record("__Queue.init(capacity:)", expected: 1) {
+            Self.record(
+                "__Queue.init(capacity: Index::Index<E>.Count) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 1
+            ) {
                 let made = Bounded(capacity: 4)
                 Benchmark.consume(made.capacity)
+            }
+        }
+
+        @Test
+        func `Queue init shared capacity by hand`() {
+            Self.record(
+                "__Queue.init(capacity: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 2
+            ) {
+                let made = SharedBounded(capacity: 4)
+                Benchmark.consume(made.capacity)
+            }
+        }
+
+        @Test
+        func `Queue enqueue by hand`() {
+            Self.record(
+                "__Queue.enqueue(_: E) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                Self.scratch.enqueue(3)
+                Benchmark.consume(Self.scratch.dequeue())
+            }
+        }
+
+        @Test
+        func `Queue enqueue shared by hand`() {
+            Self.record(
+                "__Queue.enqueue(_: E) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                Self.sharedScratch.enqueue(3)
+                Benchmark.consume(Self.sharedScratch.dequeue())
+            }
+        }
+
+        @Test
+        func `Queue enqueue bounded by hand`() {
+            Self.record(
+                "__Queue.enqueue(_: E) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
+                Benchmark.consume(Self.bounded.enqueue(3))
+                Benchmark.consume(Self.bounded.dequeue())
+            }
+        }
+
+        @Test
+        func `Queue enqueue shared bounded by hand`() {
+            Self.record(
+                "__Queue.enqueue(_: E) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                Benchmark.consume(Self.sharedBounded.enqueue(3))
+                Benchmark.consume(Self.sharedBounded.dequeue())
+            }
+        }
+
+        @Test
+        func `Queue clear by hand`() {
+            Self.record(
+                "__Queue.removeAll(capacity: Buffer<S>.Retention) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                Self.scratch.enqueue(7)
+                Self.scratch.removeAll(capacity: .kept)
+            }
+        }
+
+        @Test
+        func `Queue clear bounded by hand`() {
+            Self.record(
+                "__Queue.removeAll(capacity: Buffer<S>.Retention) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 0
+            ) {
+                Benchmark.consume(Self.bounded.enqueue(7))
+                Self.bounded.removeAll(capacity: .kept)
+            }
+        }
+
+        @Test
+        func `Queue clear shared by hand`() {
+            Self.record(
+                "__Queue.removeAll(capacity: Buffer<S>.Retention) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                Self.sharedScratch.enqueue(7)
+                Self.sharedScratch.removeAll(capacity: .kept)
+            }
+        }
+
+        @Test
+        func `Queue clear shared bounded by hand`() {
+            Self.record(
+                "__Queue.removeAll(capacity: Buffer<S>.Retention) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared",
+                expected: 0
+            ) {
+                Benchmark.consume(Self.sharedBounded.enqueue(7))
+                Self.sharedBounded.removeAll(capacity: .kept)
+            }
+        }
+
+        @Test
+        func `Queue reserve by hand`() {
+            Self.record(
+                "__Queue.reserve(minimum: Index::Index<E>.Count) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                Self.scratch.reserve(minimum: 2)
+            }
+        }
+
+        @Test
+        func `Queue reserve shared by hand`() {
+            Self.record(
+                "__Queue.reserve(minimum: Index::Index<E>.Count) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                Self.sharedScratch.reserve(minimum: 2)
+            }
+        }
+
+        @Test
+        func `Queue compact by hand`() {
+            Self.record(
+                "__Queue.compact() where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 0
+            ) {
+                Self.scratch.enqueue(8)
+                Self.scratch.compact()
+                Benchmark.consume(Self.scratch.dequeue())
+            }
+        }
+
+        @Test
+        func `Queue compact shared by hand`() {
+            Self.record(
+                "__Queue.compact() where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared",
+                expected: 0
+            ) {
+                Self.sharedScratch.enqueue(8)
+                Self.sharedScratch.compact()
+                Benchmark.consume(Self.sharedScratch.dequeue())
+            }
+        }
+
+        @Test
+        func `Queue clone by hand`() {
+            Self.record(
+                "__Queue.clone() where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring",
+                expected: 1
+            ) {
+                let made = Self.filled.clone()
+                Benchmark.consume(made.count)
+            }
+        }
+
+        @Test
+        func `Queue clone bounded by hand`() {
+            Self.record(
+                "__Queue.clone() where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded",
+                expected: 1
+            ) {
+                let made = Self.bounded.clone()
+                Benchmark.consume(made.capacity)
+            }
+        }
+
+        @Test
+        func `Queue clone shared by hand`() {
+            Self.record(
+                "__Queue.clone() where S: Copyable, S: Store.`Protocol`",
+                expected: 2
+            ) {
+                let made = Self.shared.clone()
+                Benchmark.consume(made.count)
             }
         }
 
@@ -108,16 +303,6 @@
         }
 
         @Test
-        func `Queue enqueue by hand`() {
-            Self.record("__Queue.enqueue(_:)", expected: 0) {
-                Self.scratch.enqueue(3)
-                Benchmark.consume(Self.scratch.dequeue())
-                Benchmark.consume(Self.bounded.enqueue(3))
-                Benchmark.consume(Self.bounded.dequeue())
-            }
-        }
-
-        @Test
         func `Queue dequeue by hand`() {
             Self.record("__Queue.dequeue()", expected: 0) {
                 Self.scratch.enqueue(4)
@@ -139,36 +324,6 @@
                 Self.scratch.enqueue(6)
                 Self.scratch.drain(into: &Self.other)
                 Self.other.drain { Benchmark.consume($0) }
-            }
-        }
-
-        @Test
-        func `Queue clear by hand`() {
-            Self.record("__Queue.removeAll(capacity:)", expected: 0) {
-                Self.scratch.enqueue(7)
-                Self.scratch.removeAll(capacity: .kept)
-            }
-        }
-
-        @Test
-        func `Queue compact by hand`() {
-            Self.record("__Queue.compact()", expected: 0) {
-                Self.scratch.enqueue(8)
-                Self.scratch.compact()
-                Benchmark.consume(Self.scratch.dequeue())
-            }
-        }
-
-        @Test
-        func `Queue reserve by hand`() {
-            Self.record("__Queue.reserve(minimum:)", expected: 0) { Self.scratch.reserve(minimum: 2) }
-        }
-
-        @Test
-        func `Queue clone by hand`() {
-            Self.record("__Queue.clone()", expected: 1) {
-                let made = Self.filled.clone()
-                Benchmark.consume(made.count)
             }
         }
 

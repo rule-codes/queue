@@ -125,14 +125,14 @@
 
         @Test
         func `Linked build expression by hand`() {
-            Self.record("__QueueLinked.Builder.buildExpression(_:)", expected: 3) {
-                Benchmark.consume(Linked.Builder.buildExpression(1).count)
+            Self.record("__QueueLinked.Builder.buildExpression(_: Queue<Element>.Linked)", expected: 3) {
+                Benchmark.consume(Linked.Builder.buildExpression(Linked()).count)
             }
         }
 
         @Test
         func `Linked build partial block first by hand`() {
-            Self.record("__QueueLinked.Builder.buildPartialBlock(first:)", expected: 3) {
+            Self.record("__QueueLinked.Builder.buildPartialBlock(first: Queue<Element>.Linked)", expected: 3) {
                 Benchmark.consume(Linked.Builder.buildPartialBlock(first: Linked()).count)
             }
         }
