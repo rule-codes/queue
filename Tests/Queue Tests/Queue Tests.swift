@@ -232,6 +232,42 @@ extension `Queue Tests` {
 extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
+    func `removeAll empties a queue that shares no storage and keeps or releases its slots as asked`() {
+        var kept = CoWQueue<Int>(minimumCapacity: 4)
+        kept.enqueue(1)
+        kept.removeAll(capacity: .kept)
+        let keptEmpty = kept.isEmpty
+        let keptSlots = kept.capacity >= Index<Int>.Count(4)
+        #expect(keptEmpty)
+        #expect(keptSlots)
+
+        var released = FixedQueue<Int>(capacity: 2)
+        _ = released.enqueue(1)
+        released.removeAll(capacity: .released)
+        let releasedEmpty = released.isEmpty
+        let releasedSlots = released.capacity
+        #expect(releasedEmpty)
+        #expect(releasedSlots == .zero)
+    }
+
+    @Test
+    func `reserve and compact on a shared queue leave the sibling as it was`() {
+        var queue = CoWQueue<Int>(minimumCapacity: 1)
+        queue.enqueue(1)
+        let sibling = queue
+        queue.reserve(minimum: Index<Int>.Count(8))
+        let grown = queue.capacity >= Index<Int>.Count(8)
+        #expect(grown)
+        queue.compact()
+        let exact: Index<Int>.Count = queue.capacity
+        let front: Int? = queue.peek()
+        let siblingFront: Int? = sibling.peek()
+        #expect(exact == Index<Int>.Count(1))
+        #expect(front == 1)
+        #expect(siblingFront == 1)
+    }
+
+    @Test
     func `copies share until mutation; dequeue detaches from the sibling`() {
         var q1 = CoWQueue<Int>(minimumCapacity: 4)
         q1.enqueue(7)

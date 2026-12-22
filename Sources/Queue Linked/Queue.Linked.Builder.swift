@@ -50,11 +50,6 @@
 
             @inlinable
             public static func buildPartialBlock(
-                first: Never
-            ) -> Queue<Element>.Linked {}
-
-            @inlinable
-            public static func buildPartialBlock(
                 accumulated: consuming Queue<Element>.Linked,
                 next: consuming Queue<Element>.Linked
             ) -> Queue<Element>.Linked {

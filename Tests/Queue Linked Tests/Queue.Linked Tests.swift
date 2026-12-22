@@ -65,6 +65,36 @@
             }
 
             @Test
+            func `reserve makes room, peek lends the front, and removeAll empties`() {
+                var queue = Queue<Int>.Linked()
+                queue.reserve(minimum: Index<Int>.Count(32))
+                let roomy = queue.capacity >= Index<Int>.Count(32)
+                #expect(roomy)
+
+                let values = [2, 3]
+                var built = Queue<Int>.Linked { values }
+                let doubled = built.peek { $0 * 2 }
+                #expect(doubled == 4)
+
+                built.removeAll()
+                let empty = built.isEmpty
+                #expect(empty)
+            }
+
+            @Test
+            func `drain takes from the front while the predicate holds`() {
+                var queue = Queue<Int>.Linked { [1, 2, 3, 1] }
+                var taken: [Int] = []
+                queue.drain(while: { $0 < 3 }, into: { taken.append($0) })
+
+                #expect(taken == [1, 2])
+                let left = queue.count
+                #expect(left == Index<Int>.Count(2))
+                let front = queue.peek()
+                #expect(front == 3)
+            }
+
+            @Test
             func `move-only elements drain in FIFO order`() {
                 struct Token: ~Copyable { let value: Int }
                 var queue = Queue<Token>.Linked()
