@@ -45,10 +45,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/span",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/ordinal",
             branch: "main"
         ),
@@ -88,7 +84,6 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Sequence", package: "sequence"),
-                .product(name: "Span", package: "span"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Affine", package: "affine"),
             ]
