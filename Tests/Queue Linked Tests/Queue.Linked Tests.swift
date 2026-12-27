@@ -82,6 +82,17 @@
             }
 
             @Test
+            func `a queue made to reserve no room still takes elements in order`() {
+                var queue = Queue<Int>.Linked(reservingCapacity: .zero)
+                let empty = queue.isEmpty
+                #expect(empty)
+                for value in 1...9 { queue.enqueue(value) }
+                var taken: [Int] = []
+                while let value = queue.dequeue() { taken.append(value) }
+                #expect(taken == Array(1...9))
+            }
+
+            @Test
             func `drain takes from the front while the predicate holds`() {
                 var queue = Queue<Int>.Linked { [1, 2, 3, 1] }
                 var taken: [Int] = []

@@ -78,7 +78,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
 }
 
 extension `Queue Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Queue Core Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -115,6 +115,36 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
     }
 
     @Test
+    func `peek at an empty queue answers nil and calls nothing`() {
+        let q = MoveQueue<Int>(minimumCapacity: 4)
+        let front = q.peek()
+        #expect(front == nil)
+        var called = false
+        let lent: Void? = q.peek { _ in called = true }
+        #expect(lent == nil)
+        #expect(!called)
+    }
+
+    @Test
+    func `removeAll keeps the slots of a fixed queue and releases those of a growing one`() {
+        var fixed = FixedQueue<Int>(capacity: 2)
+        _ = fixed.enqueue(1)
+        fixed.removeAll(capacity: .kept)
+        let fixedEmpty = fixed.isEmpty
+        let fixedSlots = fixed.capacity
+        #expect(fixedEmpty)
+        #expect(fixedSlots == Index<Int>.Count(2))
+
+        var growing = MoveQueue<Int>(minimumCapacity: 4)
+        growing.enqueue(1)
+        growing.removeAll(capacity: .released)
+        let growingEmpty = growing.isEmpty
+        let growingSlots = growing.capacity
+        #expect(growingEmpty)
+        #expect(growingSlots == .zero)
+    }
+
+    @Test
     func `growth past the initial capacity preserves order`() {
         var q = MoveQueue<Int>(minimumCapacity: 2)
         q.enqueue(1)
@@ -128,7 +158,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
     }
 
     @Test
-    func `peek borrows the front without removing; subscript reads logical positions`() {
+    func `peek and element read without removing, and answer nil past the end`() {
         var q = MoveQueue<Int>(minimumCapacity: 4)
         q.enqueue(10)
         q.enqueue(20)
@@ -136,17 +166,35 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
         #expect(front == 10)
         let doubled = q.peek { $0 * 2 }
         #expect(doubled == 20)
-        let e1 = q[1]
-        #expect(e1 == 20)
-        q[1] = 25
         let opt = q.element(at: 1)
-        #expect(opt == 25)
+        #expect(opt == 20)
         let beyond = q.element(at: 2)
         #expect(beyond == nil)
         let n = q.count
         #expect(n == Index<Int>.Count(2))
         let viaClosure = q.withElement(at: 0) { $0 + 1 }
         #expect(viaClosure == 11)
+        let pastTheEnd = q.withElement(at: 2) { $0 + 1 }
+        #expect(pastTheEnd == nil)
+    }
+
+    @Test
+    func `an element changes in place, and past the end nothing does`() {
+        var q = MoveQueue<Int>(minimumCapacity: 4)
+        q.enqueue(10)
+        q.enqueue(20)
+        let old = q.withElement(mutatingAt: 1) { element in
+            defer { element = 25 }
+            return element
+        }
+        #expect(old == 20)
+        var called = false
+        let pastTheEnd: Void? = q.withElement(mutatingAt: 2) { _ in called = true }
+        #expect(pastTheEnd == nil)
+        #expect(!called)
+        var seen: [Int] = []
+        q.drain { seen.append($0) }
+        #expect(seen == [10, 25])
     }
 
     @Test
@@ -204,11 +252,11 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
         q.enqueue(4)
         q.enqueue(5)
         var c = q.clone()
-        c[0] = 40
-        let mine = q[0]
-        let theirs = c[0]
+        _ = c.dequeue()
+        let mine = q.peek()
+        let theirs = c.peek()
         #expect(mine == 4)
-        #expect(theirs == 40)
+        #expect(theirs == 5)
 
         var f = FixedQueue<Int>(capacity: 2)
         _ = f.enqueue(9)
@@ -221,7 +269,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 }
 
 extension `Queue Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Queue CoW Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -248,6 +296,87 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         let releasedSlots = released.capacity
         #expect(releasedEmpty)
         #expect(releasedSlots == .zero)
+    }
+
+    @Test
+    func `removeAll on a copied queue leaves the sibling as it was`() {
+        var queue = CoWQueue<Int>(minimumCapacity: 4)
+        queue.enqueue(1)
+        let sibling = queue
+        let slots: Index<Int>.Count = queue.capacity
+        queue.removeAll(capacity: .kept)
+        let empty = queue.isEmpty
+        let kept: Index<Int>.Count = queue.capacity
+        let siblingFront: Int? = sibling.peek()
+        #expect(empty)
+        #expect(kept == slots)
+        #expect(siblingFront == 1)
+    }
+
+    @Test
+    func `removeAll on a copied fixed queue keeps its slots and leaves the sibling as it was`() {
+        var queue = CoWFixedQueue<Int>(capacity: 2)
+        _ = queue.enqueue(1)
+        let sibling = queue
+        queue.removeAll(capacity: .kept)
+        let empty = queue.isEmpty
+        let kept: Index<Int>.Count = queue.capacity
+        let siblingFront: Int? = sibling.peek()
+        #expect(empty)
+        #expect(kept == Index<Int>.Count(2))
+        #expect(siblingFront == 1)
+    }
+
+    @Test
+    func `removeAll releases the slots of a queue that shares no storage when asked`() {
+        var growing = CoWQueue<Int>(minimumCapacity: 4)
+        growing.enqueue(1)
+        growing.removeAll(capacity: .released)
+        let growingSlots: Index<Int>.Count = growing.capacity
+        #expect(growingSlots == .zero)
+
+        var fixed = CoWFixedQueue<Int>(capacity: 2)
+        _ = fixed.enqueue(1)
+        fixed.removeAll(capacity: .released)
+        let fixedSlots: Index<Int>.Count = fixed.capacity
+        #expect(fixedSlots == .zero)
+    }
+
+    @Test
+    func `removeAll keeps the slots of a fixed queue that shares no storage`() {
+        var fixed = CoWFixedQueue<Int>(capacity: 2)
+        _ = fixed.enqueue(1)
+        fixed.removeAll(capacity: .kept)
+        let empty = fixed.isEmpty
+        let slots: Index<Int>.Count = fixed.capacity
+        #expect(empty)
+        #expect(slots == Index<Int>.Count(2))
+    }
+
+    @Test
+    func `drain empties a copied queue and leaves the sibling as it was`() {
+        var queue = CoWQueue<Int>(minimumCapacity: 4)
+        queue.enqueue(1)
+        queue.enqueue(2)
+        let sibling = queue
+        var seen: [Int] = []
+        queue.drain { seen.append($0) }
+        let left: Index<Int>.Count = sibling.count
+        let siblingFront: Int? = sibling.peek()
+        #expect(seen == [1, 2])
+        #expect(left == Index<Int>.Count(2))
+        #expect(siblingFront == 1)
+    }
+
+    @Test
+    func `a clone shares no storage with the queue it was made from`() {
+        var queue = CoWQueue<Int>(minimumCapacity: 4)
+        queue.enqueue(1)
+        var clone = queue.clone().take()
+        let alone = clone.isUnique
+        #expect(alone)
+        let front: Int? = queue.peek()
+        #expect(front == 1)
     }
 
     @Test
@@ -284,7 +413,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
     }
 
     @Test
-    func `enqueue through the box preserves siblings; the gated subscript is CoW-correct`() {
+    func `enqueue through the box preserves siblings`() {
         var q1 = CoWQueue<Int>(minimumCapacity: 2)
         q1.enqueue(1)
         let q2 = q1
@@ -293,15 +422,18 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         let theirs: Index<Int>.Count = q2.count
         #expect(mine == Index<Int>.Count(2))
         #expect(theirs == Index<Int>.Count(1))
+    }
 
-        var a = CoWQueue<Int>(minimumCapacity: 2)
-        a.enqueue(1)
-        let b = a
-        a[0] = 100
-        let aSees: Int = a[0]
-        let bSees: Int = b[0]
-        #expect(aSees == 100)
-        #expect(bSees == 1)
+    @Test
+    func `changing an element of a copied queue leaves the sibling as it was`() {
+        var queue = CoWQueue<Int>(minimumCapacity: 2)
+        queue.enqueue(1)
+        let sibling = queue
+        queue.withElement(mutatingAt: 0) { $0 = 100 }
+        let mine: Int? = queue.peek()
+        let theirs: Int? = sibling.peek()
+        #expect(mine == 100)
+        #expect(theirs == 1)
     }
 
     @Test
@@ -325,11 +457,11 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         q.enqueue(1)
         q.enqueue(2)
         var c = q.clone()
-        c[0] = 99
-        let mine: Int = q[0]
-        let theirs: Int = c[0]
+        _ = c.dequeue()
+        let mine: Int? = q.peek()
+        let theirs: Int? = c.peek()
         #expect(mine == 1)
-        #expect(theirs == 99)
+        #expect(theirs == 2)
 
         var x = CoWQueue<Int>(minimumCapacity: 2)
         x.enqueue(1)
@@ -342,14 +474,14 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         var h2 = Hasher()
         x.hash(into: &h1)
         var x2 = x
-        x2[0] = 1
+        x2.withElement(mutatingAt: 0) { $0 = 1 }
         x2.hash(into: &h2)
         #expect(h1.finalize() == h2.finalize())
     }
 }
 
 extension `Queue Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Queue Teardown Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -361,13 +493,13 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
 
     @Test
     func `move-only elements flow through and tear down exactly once (wrapped state)`() {
-        QueueProbe.reset()
+        let census = Census()
         do {
             var q = MoveQueue<QueueItem>(minimumCapacity: 4)
-            q.enqueue(QueueItem(1))
-            q.enqueue(QueueItem(2))
-            q.enqueue(QueueItem(3))
-            q.enqueue(QueueItem(4))
+            q.enqueue(QueueItem(1, census))
+            q.enqueue(QueueItem(2, census))
+            q.enqueue(QueueItem(3, census))
+            q.enqueue(QueueItem(4, census))
             if let first = q.dequeue() {
                 let id = first.id
                 #expect(id == 1)
@@ -375,44 +507,44 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
                 Issue.record("expected the front element")
             }
             _ = q.dequeue()
-            q.enqueue(QueueItem(5))
-            let mid = QueueProbe.destroyedSorted
+            q.enqueue(QueueItem(5, census))
+            let mid = census.destroyed.sorted()
             #expect(mid == [1, 2])
             let v = q.withElement(at: 0) { $0.id }
             #expect(v == 3)
         }
-        let all = QueueProbe.destroyedSorted
+        let all = census.destroyed.sorted()
         #expect(all == [1, 2, 3, 4, 5])
     }
 
     @Test
     func `the boxed move-only lane tears down via the box drain`() {
-        QueueProbe2.reset()
+        let census = Census()
         do {
-            var q = __Queue<Buffer<GrowableRing<QueueItem2>>.Shared>(
+            var q = __Queue<Buffer<GrowableRing<QueueItem>>.Shared>(
                 minimumCapacity: 2
             )
-            q.enqueue(QueueItem2(1))
-            q.enqueue(QueueItem2(2))
-            let n: Index<QueueItem2>.Count = q.count
-            #expect(n == Index<QueueItem2>.Count(2))
+            q.enqueue(QueueItem(1, census))
+            q.enqueue(QueueItem(2, census))
+            let n: Index<QueueItem>.Count = q.count
+            #expect(n == Index<QueueItem>.Count(2))
         }
-        let all = QueueProbe2.destroyedSorted
+        let all = census.destroyed.sorted()
         #expect(all == [1, 2])
     }
 
     @Test
     func `a full bounded queue hands the refused move-only element back intact`() {
-        QueueProbe.reset()
+        let census = Census()
         do {
             var q = FixedQueue<QueueItem>(capacity: 1)
-            if let unexpected = q.enqueue(QueueItem(1)) {
+            if let unexpected = q.enqueue(QueueItem(1, census)) {
                 Issue.record("refused \(unexpected.id) with free capacity")
             }
-            if let refused = q.enqueue(QueueItem(2)) {
+            if let refused = q.enqueue(QueueItem(2, census)) {
                 let id = refused.id
                 #expect(id == 2)
-                let alive = QueueProbe.destroyedSorted
+                let alive = census.destroyed.sorted()
                 #expect(alive == [])
             } else {
                 Issue.record("expected the full queue to hand the element back")
@@ -420,64 +552,44 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
             let count = q.count
             #expect(count == Index<QueueItem>.Count(1))
         }
-        let all = QueueProbe.destroyedSorted
+        let all = census.destroyed.sorted()
         #expect(all == [1, 2])
     }
 
     @Test
     func `a full shared bounded queue hands the refused move-only element back intact`() {
-        QueueProbe.reset()
+        let census = Census()
         do {
             var q = CoWFixedQueue<QueueItem>(capacity: 1)
-            if let unexpected = q.enqueue(QueueItem(1)) {
+            if let unexpected = q.enqueue(QueueItem(1, census)) {
                 Issue.record("refused \(unexpected.id) with free capacity")
             }
-            if let refused = q.enqueue(QueueItem(2)) {
+            if let refused = q.enqueue(QueueItem(2, census)) {
                 let id = refused.id
                 #expect(id == 2)
-                let alive = QueueProbe.destroyedSorted
+                let alive = census.destroyed.sorted()
                 #expect(alive == [])
             } else {
                 Issue.record("expected the full queue to hand the element back")
             }
         }
-        let all = QueueProbe.destroyedSorted
+        let all = census.destroyed.sorted()
         #expect(all == [1, 2])
     }
 }
 
+private final class Census {
+    var destroyed: [Int] = []
+}
+
 private struct QueueItem: ~Copyable {
     let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { QueueProbe.recordDestroy(id) }
-}
-
-private enum QueueProbe {
-}
-
-extension QueueProbe {
-    // SAFETY: only the tests of the serialized suite `Queue Teardown Tests` touch it, one at a time.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-}
-
-private struct QueueItem2: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { QueueProbe2.recordDestroy(id) }
-}
-
-private enum QueueProbe2 {
-}
-
-extension QueueProbe2 {
-    // SAFETY: only the tests of the serialized suite `Queue Teardown Tests` touch it, one at a time.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    let census: Census
+    init(_ id: Int, _ census: Census) {
+        self.id = id
+        self.census = census
+    }
+    deinit { census.destroyed.append(id) }
 }
 
 extension `Queue Tests` {

@@ -67,12 +67,12 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
         `the door is reachable from a MOVE-ONLY element and tears down exactly once (M1 restatement)`()
     {
 
-        SmallItemProbe.reset()
+        let census = Census()
         do {
             var q = Queue<SmallItem>.Small<64>(minimumCapacity: 2)
-            q.enqueue(SmallItem(1))
-            q.enqueue(SmallItem(2))
-            q.enqueue(SmallItem(3))
+            q.enqueue(SmallItem(1, census))
+            q.enqueue(SmallItem(2, census))
+            q.enqueue(SmallItem(3, census))
             #expect(q.count == Index<SmallItem>.Count(3))
 
             if let first = q.dequeue() {
@@ -82,23 +82,20 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
             }
         }
 
-        #expect(SmallItemProbe.destroyedSorted == [1, 2, 3])
+        #expect(census.destroyed.sorted() == [1, 2, 3])
     }
+}
+
+private final class Census {
+    var destroyed: [Int] = []
 }
 
 private struct SmallItem: ~Copyable {
     let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { SmallItemProbe.recordDestroy(id) }
-}
-
-private enum SmallItemProbe {
-}
-
-extension SmallItemProbe {
-    // SAFETY: one test alone touches it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    let census: Census
+    init(_ id: Int, _ census: Census) {
+        self.id = id
+        self.census = census
+    }
+    deinit { census.destroyed.append(id) }
 }

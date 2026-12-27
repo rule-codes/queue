@@ -17,8 +17,7 @@
             while predicate: (borrowing Element) -> Bool,
             into body: (consuming Element) -> Void
         ) {
-            while let front = peek(), predicate(front) {
-                guard let next = dequeue() else { break }
+            while let front = peek(), predicate(front), let next = dequeue() {
                 body(next)
             }
         }

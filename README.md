@@ -58,8 +58,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `__Queue.Linked` (typealias)
 - `__QueueLinked` (struct)
 - `__QueueLinked.Builder` (enum)
-- `__QueueLinked.Error` (typealias)
-- `__QueueLinkedError` (enum)
 
 ### Queue_Small
 

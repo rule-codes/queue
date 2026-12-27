@@ -17,8 +17,7 @@
         @inlinable
         public init(reservingCapacity capacity: Index::Index<Element>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
-            precondition(capacity > .zero, "capacity must be positive")
-            self.init(_buffer: Buffer<S>.Linked<1>(minimumCapacity: capacity))
+            self.init(_buffer: Buffer<S>.Linked<1>(minimumCapacity: Swift::max(capacity, .one)))
         }
     }
 #endif

@@ -12,7 +12,7 @@
 
         @inlinable
         public var count: Index::Index<Element>.Count {
-            Index::Index<Element>.Count(UInt(_buffer.count))
+            Index::Index<Element>.Count(UInt(bitPattern: _buffer.count))
         }
 
         @inlinable
@@ -20,7 +20,7 @@
 
         @inlinable
         public var capacity: Index::Index<Element>.Count {
-            Index::Index<Element>.Count(UInt(_buffer.capacity))
+            Index::Index<Element>.Count(UInt(bitPattern: _buffer.capacity))
         }
     }
 
@@ -41,7 +41,7 @@
         @inlinable
         public mutating func reserve(minimum minimumCapacity: Index::Index<Element>.Count)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
-            _buffer.reserve(minimum: .init(UInt(Int(bitPattern: minimumCapacity))))
+            _buffer.reserve(minimum: minimumCapacity)
         }
 
     }

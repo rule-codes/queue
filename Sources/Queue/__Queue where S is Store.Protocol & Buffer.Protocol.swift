@@ -28,7 +28,6 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     @inlinable
     public mutating func dequeue() -> S.Element? {
         guard !isEmpty else { return nil }
-        store.unshare()
         return store.move(at: .zero)
     }
 
@@ -40,7 +39,6 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
     public mutating func drain(_ body: (consuming S.Element) -> Void) {
-        store.unshare()
         while !isEmpty {
             body(store.move(at: .zero))
         }
@@ -50,22 +48,18 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
-    public subscript(_ index: Index::Index<S.Element>) -> S.Element {
-        _read {
-            precondition(index < count, "Index out of bounds")
-            yield store[index]
-        }
-        _modify {
-            precondition(index < count, "Index out of bounds")
-            store.unshare()
-            yield &store[index]
-        }
+    public func withElement<R>(at index: Index::Index<S.Element>, _ body: (borrowing S.Element) -> R) -> R? {
+        guard index < count else { return nil }
+        return body(store[index])
     }
 
     @inlinable
-    public func withElement<R>(at index: Index::Index<S.Element>, _ body: (borrowing S.Element) -> R) -> R {
-        precondition(index < count, "Index out of bounds")
-        return body(store[index])
+    public mutating func withElement<R>(
+        mutatingAt index: Index::Index<S.Element>,
+        _ body: (inout S.Element) -> R
+    ) -> R? {
+        guard index < count else { return nil }
+        return body(&store[index])
     }
 }
 
