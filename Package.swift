@@ -57,6 +57,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/bit", branch: "main", traits: ["Vector"]),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
 
@@ -146,6 +147,7 @@ let package = Package(
                 .product(name: "Index", package: "index"),
 
                 .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Random", package: "random", condition: .when(traits: ["BufferLinked"])),
             ],
             path: "Tests/Queue Linked Tests"
         ),
