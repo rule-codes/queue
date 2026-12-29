@@ -51,9 +51,9 @@
             }
 
             @Test
-            func `reserve makes room, peek lends the front, and removeAll empties`() {
+            func `reserve makes room, peek lends the front, and removeAll empties`() throws {
                 var queue = Queue<Int>.Linked()
-                queue.reserve(minimum: Index<Int>.Count(32))
+                try queue.reserve(minimum: Index<Int>.Count(32))
                 let roomy = queue.capacity >= Index<Int>.Count(32)
                 #expect(roomy)
 
@@ -68,14 +68,24 @@
             }
 
             @Test
-            func `a queue made to reserve no room still takes elements in order`() {
-                var queue = Queue<Int>.Linked(reservingCapacity: .zero)
+            func `a queue made to reserve no room still takes elements in order`() throws {
+                var queue = try Queue<Int>.Linked(reservingCapacity: .zero)
                 let empty = queue.isEmpty
                 #expect(empty)
                 for value in 1...9 { queue.enqueue(value) }
                 var taken: [Int] = []
                 while let value = queue.dequeue() { taken.append(value) }
                 #expect(taken == Array(1...9))
+            }
+
+            @Test
+            func `a capacity past the address space throws and the queue keeps its elements`() throws {
+                let most = Index<Int>.Count(UInt(Int.max))
+                #expect(throws: (any Swift.Error).self) { _ = try Queue<Int>.Linked(reservingCapacity: most).count }
+                var queue = Queue<Int>.Linked()
+                #expect(queue.enqueue(1) == nil)
+                #expect(throws: (any Swift.Error).self) { try queue.reserve(minimum: most) }
+                #expect(queue.dequeue() == 1)
             }
 
             @Test

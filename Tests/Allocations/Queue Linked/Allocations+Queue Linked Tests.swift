@@ -7,8 +7,8 @@
     private typealias Linked = Queue<Int>.Linked
 
     extension Allocations {
-        private static func filled() -> Linked {
-            var made = Linked(reservingCapacity: 4)
+        private static func filled() throws -> Linked {
+            var made = try Linked(reservingCapacity: 4)
             made.enqueue(1)
             made.enqueue(2)
             return made
@@ -23,10 +23,14 @@
         }
 
         @Test
-        func `Linked init reserving by hand`() {
+        func `Linked init reserving by hand`() throws {
             Self.record("__QueueLinked.init(reservingCapacity:)", expected: 3) {
-                let made = Linked(reservingCapacity: 4)
-                Benchmark.consume(made.capacity)
+                do {
+                    let made = try Linked(reservingCapacity: 4)
+                    Benchmark.consume(made.capacity)
+                } catch {
+                    Benchmark.consume(0)
+                }
             }
         }
 
@@ -39,44 +43,44 @@
         }
 
         @Test
-        func `Linked capacity by hand`() {
-            let filled = Self.filled()
+        func `Linked capacity by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.capacity", expected: 0) { Benchmark.consume(filled.capacity) }
         }
 
         @Test
-        func `Linked count by hand`() {
-            let filled = Self.filled()
+        func `Linked count by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.count", expected: 0) { Benchmark.consume(filled.count) }
         }
 
         @Test
-        func `Linked isEmpty by hand`() {
-            let filled = Self.filled()
+        func `Linked isEmpty by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.isEmpty", expected: 0) { Benchmark.consume(filled.isEmpty) }
         }
 
         @Test
-        func `Linked peek by hand`() {
-            let filled = Self.filled()
+        func `Linked peek by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.peek()", expected: 0) { Benchmark.consume(filled.peek()) }
         }
 
         @Test
-        func `Linked peek body by hand`() {
-            let filled = Self.filled()
+        func `Linked peek body by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.peek(_:)", expected: 0) { Benchmark.consume(filled.peek { $0 }) }
         }
 
         @Test
-        func `Linked for each by hand`() {
-            let filled = Self.filled()
+        func `Linked for each by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.forEach(_:)", expected: 0) { filled.forEach { Benchmark.consume($0) } }
         }
 
         @Test
-        func `Linked make iterator by hand`() {
-            let filled = Self.filled()
+        func `Linked make iterator by hand`() throws {
+            let filled = try Self.filled()
             Self.record("__QueueLinked.iterator()", expected: 2) {
                 var iterator = filled.iterator()
                 Benchmark.consume(iterator.next())
@@ -84,8 +88,8 @@
         }
 
         @Test
-        func `Linked enqueue by hand`() {
-            var scratch = Linked(reservingCapacity: 4)
+        func `Linked enqueue by hand`() throws {
+            var scratch = try Linked(reservingCapacity: 4)
             Self.record("__QueueLinked.enqueue(_:)", expected: 0) {
                 scratch.enqueue(3)
                 Benchmark.consume(scratch.dequeue())
@@ -93,8 +97,8 @@
         }
 
         @Test
-        func `Linked dequeue by hand`() {
-            var scratch = Linked(reservingCapacity: 4)
+        func `Linked dequeue by hand`() throws {
+            var scratch = try Linked(reservingCapacity: 4)
             Self.record("__QueueLinked.dequeue()", expected: 0) {
                 scratch.enqueue(4)
                 Benchmark.consume(scratch.dequeue())
@@ -102,8 +106,8 @@
         }
 
         @Test
-        func `Linked drain while by hand`() {
-            var scratch = Linked(reservingCapacity: 4)
+        func `Linked drain while by hand`() throws {
+            var scratch = try Linked(reservingCapacity: 4)
             Self.record("__QueueLinked.drain(while:into:)", expected: 0) {
                 scratch.enqueue(5)
                 scratch.drain(while: { _ in true }, into: { Benchmark.consume($0) })
@@ -111,8 +115,8 @@
         }
 
         @Test
-        func `Linked remove all by hand`() {
-            var scratch = Linked(reservingCapacity: 4)
+        func `Linked remove all by hand`() throws {
+            var scratch = try Linked(reservingCapacity: 4)
             Self.record("__QueueLinked.removeAll()", expected: 0) {
                 scratch.enqueue(6)
                 scratch.removeAll()
@@ -120,9 +124,15 @@
         }
 
         @Test
-        func `Linked reserve by hand`() {
-            var scratch = Linked(reservingCapacity: 4)
-            Self.record("__QueueLinked.reserve(minimum:)", expected: 0) { scratch.reserve(minimum: 2) }
+        func `Linked reserve by hand`() throws {
+            var scratch = try Linked(reservingCapacity: 4)
+            Self.record("__QueueLinked.reserve(minimum:)", expected: 0) {
+                do {
+                    try scratch.reserve(minimum: 2)
+                } catch {
+                    Benchmark.consume(0)
+                }
+            }
         }
 
         @Test

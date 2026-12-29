@@ -33,15 +33,16 @@
     {
 
         @inlinable
-        public mutating func enqueue(_ element: consuming Element)
+        @discardableResult
+        public mutating func enqueue(_ element: consuming Element) -> Element?
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
             _buffer.push(element, to: .back)
         }
 
         @inlinable
-        public mutating func reserve(minimum minimumCapacity: Index::Index<Element>.Count)
+        public mutating func reserve(minimum minimumCapacity: Index::Index<Element>.Count) throws(Buffer<S>.Linked<1>.Error)
         where S == Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Buffer<Element>.Node<1>> {
-            _buffer.reserve(minimum: minimumCapacity)
+            try _buffer.reserve(minimum: minimumCapacity)
         }
 
     }

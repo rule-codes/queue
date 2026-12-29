@@ -223,8 +223,8 @@
         }
 
         @Test
-        func `README reserve-capacity example matches shipped API`() {
-            var reserved = Queue<Int>.Linked(reservingCapacity: Index<Int>.Count(8))
+        func `README reserve-capacity example matches shipped API`() throws {
+            var reserved = try Queue<Int>.Linked(reservingCapacity: Index<Int>.Count(8))
             reserved.enqueue(1)
             reserved.enqueue(2)
             reserved.enqueue(3)
