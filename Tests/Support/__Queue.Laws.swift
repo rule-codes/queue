@@ -6,7 +6,7 @@ extension __Queue where S: ~Copyable {
     public enum Laws {}
 }
 
-extension __Queue.Laws where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol`, S.Element: Copyable & Equatable {
+extension __Queue.Laws where S: ~Copyable, S: __QueueStore, S.Element: Copyable & Equatable {
 
     @inlinable
     public static func drain(

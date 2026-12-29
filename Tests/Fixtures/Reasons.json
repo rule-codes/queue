@@ -1,0 +1,51 @@
+[
+  {
+    "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift dequeue call",
+    "digest": "35adfb73090a0654-960c4d3e820444a1",
+    "claim": "safe",
+    "reason": "The guard above returns nil for an empty store. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, and move(at: .zero) takes the front one.",
+    "writer": 10537
+  },
+  {
+    "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift peek call",
+    "digest": "20f32bcef910e03e-788cec8fceaf5a3a",
+    "claim": "safe",
+    "reason": "The guard above returns nil for an empty store. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, so .zero holds an element.",
+    "writer": 10537
+  },
+  {
+    "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift drain call",
+    "digest": "aed670eb5b23d7b2-89971c57d4f44636",
+    "claim": "safe",
+    "reason": "The loop runs only while the store is not empty. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, and move(at: .zero) takes the front one.",
+    "writer": 10537
+  },
+  {
+    "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift peek call",
+    "digest": "3dff58758110cfb2-788cec8fceaf5a3a",
+    "claim": "safe",
+    "reason": "The guard above returns nil for an empty store. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, so .zero holds an element.",
+    "writer": 10537
+  },
+  {
+    "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift forEach call",
+    "digest": "1cac5ad6bbef5402-ed2868fa8ea5e0fb",
+    "claim": "safe",
+    "reason": "slot starts at .zero, steps by one and is below end, which is count, when store[slot] reads it. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first.",
+    "writer": 10537
+  },
+  {
+    "place": "Sources/Queue/Queue.swift init call",
+    "digest": "66810a693deddb3b-2fa9965d26426029",
+    "claim": "precondition",
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which the box of a shared ring made for elements that need not be copyable comes from: no copy of the box is written to while it is shared. Where the compiler has dynamic casts the box clones a copyable element all the same, which the test 'a queue made for elements that need not be copyable is copied on a write' holds. In Embedded Swift, a function generic over Element: ~Copyable that is then called with a copyable element stops on the first write to a copy.",
+    "writer": 10537
+  },
+  {
+    "place": "Sources/Queue/Queue.swift init call",
+    "digest": "9e8102389affce8a-bd7fcec585c5b7e0",
+    "claim": "precondition",
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which the box of a shared ring made for elements that need not be copyable comes from: no copy of the box is written to while it is shared. Where the compiler has dynamic casts the box clones a copyable element all the same, which the test 'a bounded queue made for elements that need not be copyable is copied on a write' holds. In Embedded Swift, a function generic over Element: ~Copyable that is then called with a copyable element stops on the first write to a copy.",
+    "writer": 10537
+  }
+]

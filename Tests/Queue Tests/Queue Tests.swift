@@ -636,3 +636,34 @@ extension `Queue Tests`.`Queue Iteration Tests`.Unit {
 }
 
 private func requireSendable<T: Sendable & ~Copyable>(_ value: borrowing T) {}
+
+private func growable<E: ~Copyable>(of _: E.Type) -> __Queue<Buffer<GrowableRing<E>>.Shared> {
+    .init(minimumCapacity: 2)
+}
+
+private func bounded<E: ~Copyable>(of _: E.Type) -> __Queue<Buffer<BoundedRing<E>>.Shared> {
+    .init(capacity: 2)
+}
+
+extension `Queue Tests` {
+    @Suite
+    struct `Queue Shared Box Tests` {
+        @Test
+        func `a queue made for elements that need not be copyable is copied on a write`() {
+            let kept = growable(of: Int.self)
+            var written = kept
+            written.enqueue(1)
+            #expect(kept.isEmpty)
+            #expect(written.peek() == 1)
+        }
+
+        @Test
+        func `a bounded queue made for elements that need not be copyable is copied on a write`() {
+            let kept = bounded(of: Int.self)
+            var written = kept
+            _ = written.enqueue(1)
+            #expect(kept.isEmpty)
+            #expect(written.peek() == 1)
+        }
+    }
+}

@@ -23,7 +23,7 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     }
 }
 
-extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Queue where S: ~Copyable, S: __QueueStore {
 
     @inlinable
     public mutating func dequeue() -> S.Element? {
@@ -45,7 +45,7 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     }
 }
 
-extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Queue where S: ~Copyable, S: __QueueStore {
 
     @inlinable
     public func withElement<R>(at index: Index::Index<S.Element>, _ body: (borrowing S.Element) -> R) -> R? {
@@ -63,7 +63,7 @@ extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     }
 }
 
-extension __Queue where S: ~Copyable, S.Element: Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Queue where S: ~Copyable, S.Element: Copyable, S: __QueueStore {
 
     @inlinable
     public func peek() -> S.Element? {
@@ -88,7 +88,7 @@ extension __Queue where S: Copyable, S: Store.`Protocol` {
     }
 }
 
-extension __Queue where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Queue where S: ~Copyable, S: __QueueStore {
 
     @inlinable
     public func forEach(_ body: (borrowing S.Element) -> Void) {
