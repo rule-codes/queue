@@ -1,5 +1,6 @@
 import Memory
 import Queue_Test_Support
+import Storage
 import Testing
 
 enum `Queue.drain Tests` {}
@@ -9,7 +10,7 @@ extension `Queue.drain Tests` {
     struct Test {
 
         private static func queue(_ elements: [Int]) -> Queue<Int> {
-            var queue = Queue<Int>(minimumCapacity: 4)
+            var queue = Queue<Int>(minimumCapacity: .init(clamping: 4))
             for element in elements {
                 queue.enqueue(element)
             }

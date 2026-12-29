@@ -3,6 +3,7 @@ import Index
 import Memory_Small
 import Queue
 import Queue_Small
+import Storage
 import Testing
 
 enum `Queue.Small Tests` {}
@@ -21,7 +22,7 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
     @Test
     func `the door resolves and is FIFO across the inline→heap spill (byte budget)`() {
 
-        var q = Queue<Int>.Small<64>(minimumCapacity: 4)
+        var q = Queue<Int>.Small<64>(minimumCapacity: .init(clamping: 4))
         let empty = q.isEmpty
         #expect(empty)
 
@@ -47,7 +48,7 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
         let front = q.dequeue()
         #expect(front == 10)
 
-        q.reserve(minimum: Index<Int>.Count(32))
+        q.reserve(minimum: .init(clamping: 32))
         #expect(q.capacity >= Index<Int>.Count(32))
         q.compact()
         #expect(q.count == Index<Int>.Count(2))
@@ -69,7 +70,7 @@ extension `Queue.Small Tests`.`Queue Small Door Tests`.Integration {
 
         let census = Census()
         do {
-            var q = Queue<SmallItem>.Small<64>(minimumCapacity: 2)
+            var q = Queue<SmallItem>.Small<64>(minimumCapacity: .init(clamping: 2))
             q.enqueue(SmallItem(1, census))
             q.enqueue(SmallItem(2, census))
             q.enqueue(SmallItem(3, census))

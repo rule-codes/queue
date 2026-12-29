@@ -1,7 +1,6 @@
 public import Buffer
 public import Buffer_Ring
 public import Buffer_Sharing
-public import Index
 public import Memory
 public import Storage
 
@@ -33,20 +32,20 @@ extension __Queue where S: ~Copyable {
 
     @inlinable
     public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        minimumCapacity: Index::Index<E>.Count = .zero
+        minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity = .init(clamping: .zero)
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Ring {
         self.init(store: S(minimumCapacity: minimumCapacity))
     }
 
     @inlinable
-    public init<E: ~Copyable>(capacity: Index::Index<E>.Count)
+    public init<E: ~Copyable>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded {
         self.init(store: S(minimumCapacity: capacity))
     }
 
     @inlinable
-    public init<E>(minimumCapacity: Index::Index<E>.Count = .zero)
+    public init<E>(minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity = .init(clamping: .zero))
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
@@ -60,7 +59,7 @@ extension __Queue where S: ~Copyable {
     }
 
     @inlinable
-    public init<E: ~Copyable>(minimumCapacity: Index::Index<E>.Count = .zero)
+    public init<E: ~Copyable>(minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity = .init(clamping: .zero))
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring>.Shared
     {
@@ -74,7 +73,7 @@ extension __Queue where S: ~Copyable {
     }
 
     @inlinable
-    public init<E>(capacity: Index::Index<E>.Count)
+    public init<E>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {
@@ -88,7 +87,7 @@ extension __Queue where S: ~Copyable {
     }
 
     @inlinable
-    public init<E: ~Copyable>(capacity: Index::Index<E>.Count)
+    public init<E: ~Copyable>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Ring.Bounded>.Shared
     {

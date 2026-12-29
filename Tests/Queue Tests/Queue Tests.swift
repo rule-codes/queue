@@ -41,7 +41,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
     @Test
     func `the direct growable-ring column obeys the seam ledger laws`() {
         let violations = Seam.Ledger.violations(
-            makeEmpty: { GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)) },
+            makeEmpty: { GrowableRing<Int>(minimumCapacity: .init(clamping: 4)) },
             element: { $0 }
         )
         #expect(violations.isEmpty, "\(violations)")
@@ -50,7 +50,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
     @Test
     func `the direct bounded-ring column obeys the seam ledger laws`() {
         let violations = Seam.Ledger.violations(
-            makeEmpty: { BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4)) },
+            makeEmpty: { BoundedRing<Int>(minimumCapacity: .init(clamping: 4)) },
             element: { $0 }
         )
         #expect(violations.isEmpty, "\(violations)")
@@ -60,7 +60,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
     func `the shared growable-ring column obeys the seam ledger laws`() {
         let violations = Seam.Ledger.violations(
             makeEmpty: {
-                Buffer<GrowableRing<Int>>.Shared(GrowableRing<Int>(minimumCapacity: Index<Int>.Count(4)))
+                Buffer<GrowableRing<Int>>.Shared(GrowableRing<Int>(minimumCapacity: .init(clamping: 4)))
             },
             element: { $0 }
         )
@@ -70,7 +70,7 @@ extension `Queue Tests`.`Queue Column Law Tests`.Unit {
     @Test
     func `the shared bounded-ring column obeys the seam ledger laws`() {
         let violations = Seam.Ledger.violations(
-            makeEmpty: { Buffer<BoundedRing<Int>>.Shared(BoundedRing<Int>(minimumCapacity: Index<Int>.Count(4))) },
+            makeEmpty: { Buffer<BoundedRing<Int>>.Shared(BoundedRing<Int>(minimumCapacity: .init(clamping: 4))) },
             element: { $0 }
         )
         #expect(violations.isEmpty, "\(violations)")
@@ -90,7 +90,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `direct growable queue constructs, enqueues, wraps, and dequeues FIFO`() {
-        var q = MoveQueue<Int>(minimumCapacity: 4)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         let isEmpty = q.isEmpty
         #expect(isEmpty)
         q.enqueue(1)
@@ -116,7 +116,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `peek at an empty queue answers nil and calls nothing`() {
-        let q = MoveQueue<Int>(minimumCapacity: 4)
+        let q = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         let front = q.peek()
         #expect(front == nil)
         var called = false
@@ -127,7 +127,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `removeAll keeps the slots of a fixed queue and releases those of a growing one`() {
-        var fixed = FixedQueue<Int>(capacity: 2)
+        var fixed = FixedQueue<Int>(capacity: .init(clamping: 2))
         _ = fixed.enqueue(1)
         fixed.removeAll(capacity: .kept)
         let fixedEmpty = fixed.isEmpty
@@ -135,7 +135,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
         #expect(fixedEmpty)
         #expect(fixedSlots == Index<Int>.Count(2))
 
-        var growing = MoveQueue<Int>(minimumCapacity: 4)
+        var growing = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         growing.enqueue(1)
         growing.removeAll(capacity: .released)
         let growingEmpty = growing.isEmpty
@@ -146,7 +146,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `growth past the initial capacity preserves order`() {
-        var q = MoveQueue<Int>(minimumCapacity: 2)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 2))
         q.enqueue(1)
         q.enqueue(2)
         q.enqueue(3)
@@ -159,7 +159,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `peek and element read without removing, and answer nil past the end`() {
-        var q = MoveQueue<Int>(minimumCapacity: 4)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         q.enqueue(10)
         q.enqueue(20)
         let front = q.peek()
@@ -180,7 +180,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `an element changes in place, and past the end nothing does`() {
-        var q = MoveQueue<Int>(minimumCapacity: 4)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         q.enqueue(10)
         q.enqueue(20)
         let old = q.withElement(mutatingAt: 1) { element in
@@ -199,7 +199,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `the bounded column carries the fixed-capacity contract (the former Queue,Fixed)`() {
-        var q = FixedQueue<Int>(capacity: 2)
+        var q = FixedQueue<Int>(capacity: .init(clamping: 2))
         let first = q.enqueue(1)
         #expect(first == nil)
         let second = q.enqueue(2)
@@ -219,7 +219,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `clear empties; keepingCapacity preserves slots on the growable column`() {
-        var q = MoveQueue<Int>(minimumCapacity: 4)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         q.enqueue(1)
         q.enqueue(2)
         q.removeAll(capacity: .kept)
@@ -234,9 +234,9 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `reserve and compact reshape the growable column`() {
-        var q = MoveQueue<Int>(minimumCapacity: 1)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 1))
         q.enqueue(1)
-        q.reserve(minimum: Index<Int>.Count(8))
+        q.reserve(minimum: .init(clamping: 8))
         let grown = q.capacity >= Index<Int>.Count(8)
         #expect(grown)
         q.compact()
@@ -248,7 +248,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
 
     @Test
     func `pinned clone detaches the direct columns`() {
-        var q = MoveQueue<Int>(minimumCapacity: 2)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 2))
         q.enqueue(4)
         q.enqueue(5)
         var c = q.clone()
@@ -258,7 +258,7 @@ extension `Queue Tests`.`Queue Core Tests`.Unit {
         #expect(mine == 4)
         #expect(theirs == 5)
 
-        var f = FixedQueue<Int>(capacity: 2)
+        var f = FixedQueue<Int>(capacity: .init(clamping: 2))
         _ = f.enqueue(9)
         let fc = f.clone()
         let fcFront = fc.peek()
@@ -281,7 +281,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `removeAll empties a queue that shares no storage and keeps or releases its slots as asked`() {
-        var kept = CoWQueue<Int>(minimumCapacity: 4)
+        var kept = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         kept.enqueue(1)
         kept.removeAll(capacity: .kept)
         let keptEmpty = kept.isEmpty
@@ -289,7 +289,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         #expect(keptEmpty)
         #expect(keptSlots)
 
-        var released = FixedQueue<Int>(capacity: 2)
+        var released = FixedQueue<Int>(capacity: .init(clamping: 2))
         _ = released.enqueue(1)
         released.removeAll(capacity: .released)
         let releasedEmpty = released.isEmpty
@@ -300,7 +300,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `removeAll on a copied queue leaves the sibling as it was`() {
-        var queue = CoWQueue<Int>(minimumCapacity: 4)
+        var queue = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         queue.enqueue(1)
         let sibling = queue
         let slots: Index<Int>.Count = queue.capacity
@@ -315,7 +315,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `removeAll on a copied fixed queue keeps its slots and leaves the sibling as it was`() {
-        var queue = CoWFixedQueue<Int>(capacity: 2)
+        var queue = CoWFixedQueue<Int>(capacity: .init(clamping: 2))
         _ = queue.enqueue(1)
         let sibling = queue
         queue.removeAll(capacity: .kept)
@@ -329,13 +329,13 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `removeAll releases the slots of a queue that shares no storage when asked`() {
-        var growing = CoWQueue<Int>(minimumCapacity: 4)
+        var growing = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         growing.enqueue(1)
         growing.removeAll(capacity: .released)
         let growingSlots: Index<Int>.Count = growing.capacity
         #expect(growingSlots == .zero)
 
-        var fixed = CoWFixedQueue<Int>(capacity: 2)
+        var fixed = CoWFixedQueue<Int>(capacity: .init(clamping: 2))
         _ = fixed.enqueue(1)
         fixed.removeAll(capacity: .released)
         let fixedSlots: Index<Int>.Count = fixed.capacity
@@ -344,7 +344,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `removeAll keeps the slots of a fixed queue that shares no storage`() {
-        var fixed = CoWFixedQueue<Int>(capacity: 2)
+        var fixed = CoWFixedQueue<Int>(capacity: .init(clamping: 2))
         _ = fixed.enqueue(1)
         fixed.removeAll(capacity: .kept)
         let empty = fixed.isEmpty
@@ -355,7 +355,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `drain empties a copied queue and leaves the sibling as it was`() {
-        var queue = CoWQueue<Int>(minimumCapacity: 4)
+        var queue = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         queue.enqueue(1)
         queue.enqueue(2)
         let sibling = queue
@@ -370,7 +370,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `a clone shares no storage with the queue it was made from`() {
-        var queue = CoWQueue<Int>(minimumCapacity: 4)
+        var queue = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         queue.enqueue(1)
         var clone = queue.clone().take()
         let alone = clone.isUnique
@@ -381,10 +381,10 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `reserve and compact on a shared queue leave the sibling as it was`() {
-        var queue = CoWQueue<Int>(minimumCapacity: 1)
+        var queue = CoWQueue<Int>(minimumCapacity: .init(clamping: 1))
         queue.enqueue(1)
         let sibling = queue
-        queue.reserve(minimum: Index<Int>.Count(8))
+        queue.reserve(minimum: .init(clamping: 8))
         let grown = queue.capacity >= Index<Int>.Count(8)
         #expect(grown)
         queue.compact()
@@ -398,7 +398,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `copies share until mutation; dequeue detaches from the sibling`() {
-        var q1 = CoWQueue<Int>(minimumCapacity: 4)
+        var q1 = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         q1.enqueue(7)
         q1.enqueue(8)
         let q2 = q1
@@ -414,7 +414,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `enqueue through the box preserves siblings`() {
-        var q1 = CoWQueue<Int>(minimumCapacity: 2)
+        var q1 = CoWQueue<Int>(minimumCapacity: .init(clamping: 2))
         q1.enqueue(1)
         let q2 = q1
         q1.enqueue(2)
@@ -426,7 +426,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `changing an element of a copied queue leaves the sibling as it was`() {
-        var queue = CoWQueue<Int>(minimumCapacity: 2)
+        var queue = CoWQueue<Int>(minimumCapacity: .init(clamping: 2))
         queue.enqueue(1)
         let sibling = queue
         queue.withElement(mutatingAt: 0) { $0 = 100 }
@@ -438,7 +438,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `the CoW bounded column keeps the fixed contract and detaches on write`() {
-        var q1 = CoWFixedQueue<Int>(capacity: 2)
+        var q1 = CoWFixedQueue<Int>(capacity: .init(clamping: 2))
         _ = q1.enqueue(1)
         _ = q1.enqueue(2)
         let q2 = q1
@@ -453,7 +453,7 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
 
     @Test
     func `generic clone always detaches the CoW column; carriers chain through Shared`() {
-        var q = CoWQueue<Int>(minimumCapacity: 4)
+        var q = CoWQueue<Int>(minimumCapacity: .init(clamping: 4))
         q.enqueue(1)
         q.enqueue(2)
         var c = q.clone()
@@ -463,9 +463,9 @@ extension `Queue Tests`.`Queue CoW Tests`.Unit {
         #expect(mine == 1)
         #expect(theirs == 2)
 
-        var x = CoWQueue<Int>(minimumCapacity: 2)
+        var x = CoWQueue<Int>(minimumCapacity: .init(clamping: 2))
         x.enqueue(1)
-        var y = CoWQueue<Int>(minimumCapacity: 8)
+        var y = CoWQueue<Int>(minimumCapacity: .init(clamping: 8))
         y.enqueue(1)
         #expect(x == y)
         y.enqueue(2)
@@ -495,7 +495,7 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
     func `move-only elements flow through and tear down exactly once (wrapped state)`() {
         let census = Census()
         do {
-            var q = MoveQueue<QueueItem>(minimumCapacity: 4)
+            var q = MoveQueue<QueueItem>(minimumCapacity: .init(clamping: 4))
             q.enqueue(QueueItem(1, census))
             q.enqueue(QueueItem(2, census))
             q.enqueue(QueueItem(3, census))
@@ -522,7 +522,7 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
         let census = Census()
         do {
             var q = __Queue<Buffer<GrowableRing<QueueItem>>.Shared>(
-                minimumCapacity: 2
+                minimumCapacity: .init(clamping: 2)
             )
             q.enqueue(QueueItem(1, census))
             q.enqueue(QueueItem(2, census))
@@ -537,7 +537,7 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
     func `a full bounded queue hands the refused move-only element back intact`() {
         let census = Census()
         do {
-            var q = FixedQueue<QueueItem>(capacity: 1)
+            var q = FixedQueue<QueueItem>(capacity: .init(clamping: 1))
             if let unexpected = q.enqueue(QueueItem(1, census)) {
                 Issue.record("refused \(unexpected.id) with free capacity")
             }
@@ -560,7 +560,7 @@ extension `Queue Tests`.`Queue Teardown Tests`.Integration {
     func `a full shared bounded queue hands the refused move-only element back intact`() {
         let census = Census()
         do {
-            var q = CoWFixedQueue<QueueItem>(capacity: 1)
+            var q = CoWFixedQueue<QueueItem>(capacity: .init(clamping: 1))
             if let unexpected = q.enqueue(QueueItem(1, census)) {
                 Issue.record("refused \(unexpected.id) with free capacity")
             }
@@ -605,7 +605,7 @@ extension `Queue Tests`.`Queue Iteration Tests`.Unit {
 
     @Test
     func `forEach walks front-to-back across the wrap; Sequenceable consumes through the column`() {
-        var q = MoveQueue<Int>(minimumCapacity: 4)
+        var q = MoveQueue<Int>(minimumCapacity: .init(clamping: 4))
         q.enqueue(1)
         q.enqueue(2)
         q.enqueue(3)
@@ -625,11 +625,11 @@ extension `Queue Tests`.`Queue Iteration Tests`.Unit {
 
     @Test
     func `sendable composes through the columns`() {
-        let a = MoveQueue<Int>(minimumCapacity: 1)
+        let a = MoveQueue<Int>(minimumCapacity: .init(clamping: 1))
         requireSendable(a)
-        let b = CoWQueue<Int>(minimumCapacity: 1)
+        let b = CoWQueue<Int>(minimumCapacity: .init(clamping: 1))
         requireSendable(b)
-        let c = FixedQueue<Int>(capacity: 1)
+        let c = FixedQueue<Int>(capacity: .init(clamping: 1))
         requireSendable(c)
         #expect(Bool(true))
     }
@@ -638,11 +638,11 @@ extension `Queue Tests`.`Queue Iteration Tests`.Unit {
 private func requireSendable<T: Sendable & ~Copyable>(_ value: borrowing T) {}
 
 private func growable<E: ~Copyable>(of _: E.Type) -> __Queue<Buffer<GrowableRing<E>>.Shared> {
-    .init(minimumCapacity: 2)
+    .init(minimumCapacity: .init(clamping: 2))
 }
 
 private func bounded<E: ~Copyable>(of _: E.Type) -> __Queue<Buffer<BoundedRing<E>>.Shared> {
-    .init(capacity: 2)
+    .init(capacity: .init(clamping: 2))
 }
 
 extension `Queue Tests` {
@@ -664,6 +664,45 @@ extension `Queue Tests` {
             _ = written.enqueue(1)
             #expect(kept.isEmpty)
             #expect(written.peek() == 1)
+        }
+    }
+}
+
+private typealias Slots = HeapStorage<Int>.Capacity
+
+extension `Queue Tests` {
+    @Suite
+    struct `Queue Capacity Tests` {
+        @Test
+        func `a growing queue refuses a capacity too large for the address space`() {
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = MoveQueue<Int>(minimumCapacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                var queue = MoveQueue<Int>()
+                queue.reserve(minimum: try Slots(Index<Int>.Count(UInt.max)))
+            }
+        }
+
+        @Test
+        func `a shared queue refuses a capacity too large for the address space`() {
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = CoWQueue<Int>(minimumCapacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                var queue = CoWQueue<Int>()
+                queue.reserve(minimum: try Slots(Index<Int>.Count(UInt.max)))
+            }
+        }
+
+        @Test
+        func `a bounded queue refuses a capacity too large for the address space`() {
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = FixedQueue<Int>(capacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
+            #expect(throws: HeapStorage<Int>.Error.self) {
+                _ = CoWFixedQueue<Int>(capacity: try Slots(Index<Int>.Count(UInt.max))).count
+            }
         }
     }
 }
