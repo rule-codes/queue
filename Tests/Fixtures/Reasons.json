@@ -1,38 +1,38 @@
 [
   {
     "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift dequeue call",
-    "digest": "35adfb73090a0654-be6995f43ba9c9a1",
+    "digest": "35adfb73090a0654-291c997b91533794",
     "claim": "safe",
     "reason": "The guard above returns nil for an empty store. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, and move(at: .zero) takes the front one.",
-    "writer": 11632
+    "writer": 11703
   },
   {
     "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift peek call",
-    "digest": "20f32bcef910e03e-bab6c4367db533ad",
+    "digest": "20f32bcef910e03e-f6550e133ce230ee",
     "claim": "safe",
     "reason": "The guard above returns nil for an empty store. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, so .zero holds an element.",
-    "writer": 11632
+    "writer": 11703
   },
   {
     "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift drain call",
-    "digest": "aed670eb5b23d7b2-646182b9c1cca963",
+    "digest": "aed670eb5b23d7b2-73df33f123891b5e",
     "claim": "safe",
     "reason": "The loop runs only while the store is not empty. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, and move(at: .zero) takes the front one.",
-    "writer": 11632
+    "writer": 11703
   },
   {
     "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift peek call",
-    "digest": "3dff58758110cfb2-bab6c4367db533ad",
+    "digest": "3dff58758110cfb2-f6550e133ce230ee",
     "claim": "safe",
     "reason": "The guard above returns nil for an empty store. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first, so .zero holds an element.",
-    "writer": 11632
+    "writer": 11703
   },
   {
     "place": "Sources/Queue/__Queue where S is Store.Protocol & Buffer.Protocol.swift forEach call",
-    "digest": "1cac5ad6bbef5402-a34b1895b5cd438c",
+    "digest": "1cac5ad6bbef5402-b0eb77f3da2afb7d",
     "claim": "safe",
     "reason": "slot starts at .zero, steps by one and is below end, which is count, when store[slot] reads it. S conforms to __QueueStore, whose stores hold their elements in the slots 0 to count - 1, the front first.",
-    "writer": 11632
+    "writer": 11703
   },
   {
     "place": "Sources/Queue/Queue.swift init call",
